@@ -7,13 +7,15 @@ Framing and decisions: [`docs/PLAN.md`](docs/PLAN.md). Build log: [`docs/FORGE.m
 ## Repository
 
 ```
-apps/mobile     Expo app (SDK 58, Expo Router, NativeWind 5, Reanimated 4)
-apps/web        Next.js 16: home page, support, privacy and terms, in English and French
+apps/mobile     Expo app (SDK of create-expo-app, Expo Router, NativeWind 5, Reanimated)
+apps/web        Next.js (create-next-app): home page, support, privacy and terms, in English and French
 packages/core   product rules, pure TypeScript, with their tests
 scripts         image generation (Kie.ai) and derived assets
 ```
 
 pnpm monorepo, flat `node_modules` (`nodeLinker: hoisted`).
+
+In `apps/mobile`, add packages with `npx expo install <package>` (SDK-aligned versions). pnpm holds back versions published less than a day ago: for a range it takes the newest mature version; for an exact version it adds it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` and says so. Remove those entries once they are a few days old.
 
 ## Getting started
 

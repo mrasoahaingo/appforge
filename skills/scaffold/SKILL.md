@@ -1,19 +1,19 @@
 ---
 name: scaffold
-description: appforge phase 2. Generates a new mini app from the plugin's starter template (Expo SDK 58, Next.js 16, packages/core, EN/FR i18n, dev harness) with new-app.mjs, then fits it to the plan and boots it on the simulator.
+description: appforge phase 2. Generates a new mini app with new-app.mjs - official create-expo-app and create-next-app, then the appforge overlay (monorepo, packages/core, EN/FR i18n, dev harness, site-only website) - fits it to the plan and boots it on the simulator.
 disable-model-invocation: true
 ---
 
 # Phase 2: skeleton
 
-The starter (`${CLAUDE_PLUGIN_ROOT}/templates/starter`) already contains:
-- the configuration traps solved on Fastkind: flat `node_modules`, pinned `lightningcss`, Metro and NativeWind, an embedded font (Inter), a build that keeps the dev harness out of production;
-- the i18n mechanism;
+`new-app.mjs` runs the official inits (`create-expo-app` blank-typescript, `create-next-app`), so the Expo SDK, Next.js and their boilerplate are always those of the day, with no version frozen in the plugin. It then lays the **overlay** (`${CLAUDE_PLUGIN_ROOT}/templates/overlay/`) on top, and merges configuration as declared in `templates/overlay.json`. The overlay brings only what the inits don't:
+- the configuration traps solved on Fastkind: pnpm monorepo with flat `node_modules`, Metro for the monorepo, NativeWind with its `lightningcss` pin, an embedded font (Inter), a build that keeps the dev harness out of production;
+- `packages/core` with the i18n mechanism;
 - the dev harness and its fixtures;
 - a site-only Next.js website with legal pages;
-- the image and screenshot scripts.
+- the image and screenshot scripts, `AGENTS.md`, `docs/I18N.md`.
 
-So this phase is a script run plus a few edits, not a copy job.
+Expo packages are installed with `expo install`, so their versions match the SDK the init produced. This phase is a script run plus a few edits, not a copy job.
 
 ## Steps
 
@@ -27,6 +27,7 @@ So this phase is a script run plus a few edits, not a copy job.
 
    - The plan (`docs/PLAN.md`) and log (`docs/FORGE.md`) from phase 1 were written in `<projects>/<slug>/docs/`. If the folder already exists for that reason, generate into a temporary folder and move its content in, keeping `docs/`.
    - Without a contact email yet, omit `--email`: the legal pages show a highlighted placeholder.
+   - The script announces each step (init, prune, overlay, install, git); a failure names its step. If a new Expo or Next major changed what the inits produce, fix `templates/overlay.json` (or the overlay file it points to) once, in the plugin, rather than patching the app by hand. Report it in the phase report.
 
 2. **Fit to the plan**:
    - `AGENTS.md`: the app's tone rule, its banned words in both languages, and the main path (open → gesture).
@@ -35,7 +36,7 @@ So this phase is a script run plus a few edits, not a copy job.
    - Remove the example rule (`packages/core/src/streak.ts`) if the app has no streak, or adapt it.
    - Widget or Live Activity planned: follow `apps/mobile/src/widgets/README.md` now, so the native project is generated once.
 
-3. **Install and check**: `pnpm install`, then `pnpm check`.
+3. **Check**: `new-app.mjs` has installed everything; run `pnpm check`, and `npx expo-doctor` in `apps/mobile`.
 
 4. **Boot**, in `apps/mobile`:
 

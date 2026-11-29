@@ -2,7 +2,7 @@
 
 __TAGLINE_EN__ Framing and decisions: `docs/PLAN.md`. Build log: `docs/FORGE.md`. Getting started: `README.md`.
 
-- pnpm monorepo, flat `node_modules`. `apps/mobile` (Expo SDK 58), `apps/web` (Next.js 16), `packages/core` (product rules).
+- pnpm monorepo, flat `node_modules`. `apps/mobile` (Expo, from create-expo-app), `apps/web` (Next.js, from create-next-app), `packages/core` (product rules).
 - In `apps/mobile`, install packages with `npx expo install <package>`; read `apps/mobile/AGENTS.md` before touching an Expo API. Run Expo with `pnpm exec expo …` (a shell hook may rewrite `npx expo run:ios` and make it fail).
 - **Two languages: English by default, French.** No hard-coded displayed text: it goes into a `defineStrings({ en, fr })` next to the code and is read with `pick()` at render time, never at module level. Dates and numbers through `getLocaleTag()`, never a hard-coded `'fr-FR'`. Details: `docs/I18N.md`.
 - **<The app's own tone rule, e.g.: non-punitive, no exceptions>.** List the banned words in both languages in `docs/I18N.md`, and what to say instead.

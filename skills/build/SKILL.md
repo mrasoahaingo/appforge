@@ -37,7 +37,7 @@ Fastkind's order (its "3-day execution plan"): the offline core first, then what
 
 5. **Widget and Live Activity**, if the app has a state that lasts:
    - built with `expo-widgets` and `@expo/ui`;
-   - follow `apps/mobile/src/widgets/README.md` (from the starter): no `null` in props, isolated environment, loaded on demand, only show what stays true for hours;
+   - follow `apps/mobile/src/widgets/README.md` (from the overlay): no `null` in props, isolated environment, loaded on demand, only show what stays true for hours;
    - iOS limit: 8 hours in the Dynamic Island, then 4 more on the Lock Screen;
    - a setting to turn it off.
 
