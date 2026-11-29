@@ -20,6 +20,7 @@ The method comes from a real app, **Fastkind**, an intermittent fasting tracker 
 
 | Command | Role |
 |---|---|
+| `/appforge:ask-mike` | router: reads where your app stands and suggests the next command |
 | `/appforge:forge <pitch>` | conductor: runs every phase and keeps the log; `/appforge:forge resume <folder>` to continue |
 | `/appforge:pitch` | 1. framing: competitors, negative reviews, name, `docs/PLAN.md` |
 | `/appforge:scaffold` | 2. pnpm monorepo (Expo, Next.js, `packages/core`), bilingual, booting on the simulator |
@@ -36,6 +37,8 @@ The method comes from a real app, **Fastkind**, an intermittent fasting tracker 
 | `/appforge:sim` | reference: driving and capturing the iOS simulator without taps |
 | `/appforge:i18n` | reference: English by default, French, no library |
 | `/appforge:recap` | an app's history, rebuilt from Claude Code sessions |
+
+Not sure which one you need, or where your app stands? **`/appforge:ask-mike`** reads the app's log and state and suggests the next move.
 
 Only `forge` is model-invocable: a pitch is enough to trigger it. Phases are read from `forge`, or typed by hand.
 
