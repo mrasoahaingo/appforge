@@ -1,56 +1,43 @@
 ---
 name: scaffold
-description: appforge phase 2. Sets up a new mini app's monorepo from the reference app (Expo SDK 58, Next.js 16, packages/core, EN/FR i18n, dev harness), up to the first boot on the simulator.
+description: appforge phase 2. Generates a new mini app from the plugin's starter template (Expo SDK 58, Next.js 16, packages/core, EN/FR i18n, dev harness) with new-app.mjs, then fits it to the plan and boots it on the simulator.
 disable-model-invocation: true
 ---
 
 # Phase 2: skeleton
 
-**Copy and adapt** the reference app `<reference_app>` from the profile (Fastkind, for the author) rather than starting from `create-expo-app`: its configuration traps are already solved. Without a reference app, start from `create-expo-app` and `create-next-app` and rebuild the structure below.
+The starter (`${CLAUDE_PLUGIN_ROOT}/templates/starter`) already contains:
+- the configuration traps solved on Fastkind: flat `node_modules`, pinned `lightningcss`, Metro and NativeWind, an embedded font (Inter), a build that keeps the dev harness out of production;
+- the i18n mechanism;
+- the dev harness and its fixtures;
+- a site-only Next.js website with legal pages;
+- the image and screenshot scripts.
+
+So this phase is a script run plus a few edits, not a copy job.
 
 ## Steps
 
-1. **Structure** in `<projects>/<slug>`:
+1. **Generate**:
 
+   ```bash
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/new-app.mjs --name "<Name>" --slug <slug> \
+     --bundle <bundle_prefix>.<slug> --dest <projects>/<slug> \
+     --tagline-en "<one sentence>" --tagline-fr "<one sentence>" --email <contact email>
    ```
-   apps/mobile   apps/web   packages/core   scripts   art/raw   docs   supabase (if 1.1)
-   ```
 
-   Root files, copied from the reference app, then renamed (`@<old>/*` → `@<slug>/*`):
-   - `package.json`: the `check`, `typecheck`, `lint`, `test`, `db:*` and `images:*` scripts;
-   - `pnpm-workspace.yaml`: `nodeLinker: hoisted`, `allowBuilds`, `overrides.lightningcss: 1.30.1`, and the `minimumReleaseAgeExclude` list, updated for the installed versions;
-   - `.gitignore` (including `apps/mobile/ios/` and `.env.local`) and `.vercelignore`.
+   - The plan (`docs/PLAN.md`) and log (`docs/FORGE.md`) from phase 1 were written in `<projects>/<slug>/docs/`. If the folder already exists for that reason, generate into a temporary folder and move its content in, keeping `docs/`.
+   - Without a contact email yet, omit `--email`: the legal pages show a highlighted placeholder.
 
-2. **`packages/core`**: `package.json` (`"main": "src/index.ts"`), `tsconfig.json`, `vitest.config.mts`, `src/test-setup.ts`, `src/i18n.ts` and its test, `src/index.ts`. Business rules come in phase 3.
+2. **Fit to the plan**:
+   - `AGENTS.md`: the app's tone rule, its banned words in both languages, and the main path (open → gesture).
+   - `docs/I18N.md`: the tone and the glossary.
+   - `apps/mobile/src/theme.ts` and `global.css`: the palette from the art direction, if already decided. Phase 4 can do it otherwise.
+   - Remove the example rule (`packages/core/src/streak.ts`) if the app has no streak, or adapt it.
+   - Widget or Live Activity planned: follow `apps/mobile/src/widgets/README.md` now, so the native project is generated once.
 
-3. **`apps/mobile`**, to copy and adapt:
-   - configuration: `app.json` (name, `slug`, `scheme`, bundle `<bundle_prefix>.<slug>`, plugins), `eas.json` without `ascAppId` for now, `metro.config.js`, `postcss.config.mjs`, `nativewind-env.d.ts`, `eslint.config.js`, `tsconfig.json`, `vitest.config.mts`, `AGENTS.md`;
-   - `locales/en.json` and `locales/fr.json`: app name and permission texts;
-   - `src/global.css`, `src/theme.ts`, `src/config.ts` (flags `isCloudEnabled`, `isPlusEnabled`, `isSocialSignInEnabled`, `webUrl`);
-   - `src/i18n/init.ts`;
-   - `src/dev/harness.tsx` and `src/dev/fixtures.ts`, emptied of their data;
-   - `src/hooks/use-haptics.ts` and `use-now.ts`;
-   - `src/components/primary-button.tsx`;
-   - `src/app/_layout.tsx`, reduced to providers and the stack;
-   - `store/compose.mjs` and `store/captions.json` (used in phase 8).
+3. **Install and check**: `pnpm install`, then `pnpm check`.
 
-   Install with `npx expo install <package>` inside `apps/mobile`, never by hand.
-
-4. **`apps/web`**: Next.js 16 App Router, copied from the reference app without its business logic:
-   - `src/app/[lang]/`: `layout.tsx`, `page.tsx`, `strings.ts`, and the `support`, `privacy` and `terms` pages;
-   - `src/components/legal-page.tsx` and `language-switch.tsx`;
-   - `src/lib/`: `i18n.ts`, `legal.ts`, `cloud.ts`, `site.ts`, `locale-header.ts`;
-   - `src/proxy.ts`, `globals.css` and a `vercel.json` with no cron.
-
-5. **Image scripts**: copy `scripts/generate-images.mjs`, `build-image-assets.mjs` and `image-manifest.mjs`. The manifest gets written in phase 4.
-
-6. **Docs for agents**:
-   - `CLAUDE.md` (`@AGENTS.md`) and a root `AGENTS.md`, from `${CLAUDE_PLUGIN_ROOT}/references/agents-md-template.md`;
-   - `docs/I18N.md`, copied from the reference app (mechanics, tone, glossary to redo);
-   - `README.md`: getting started, languages, checks, "Looking at every state", images, releasing;
-   - a line in `<projects_index>` (profile), if it exists.
-
-7. **Install and boot**: `pnpm install`, then `pnpm check`, then, in `apps/mobile`:
+4. **Boot**, in `apps/mobile`:
 
    ```bash
    export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
@@ -60,11 +47,15 @@ disable-model-invocation: true
 
    Create a dedicated `<slug>-check` simulator (`xcrun simctl create`) and never touch other projects' simulators. Port 8081 is often taken by another project: see `sim`.
 
-8. **First commit**: "<Name>: skeleton".
+5. **Docs**: add a line to `<projects_index>` (profile), if it exists.
+
+6. **First commit**: "<Name>: skeleton". If the profile has `git_remote_pattern`, add the remote; never push without being asked.
+
+7. **Hand back to forge** to start the long waits in the background: the early EAS build and submit (`ship` steps 1 to 4), and the placeholder website (`site` step 5).
 
 ## Done when
 
 - `pnpm check` passes.
-- The app boots on `<slug>-check` and shows its empty screen in English, then in French with `EXPO_PUBLIC_LOCALE=fr`. Verify with one screenshot per language.
-- No trace of the reference app's name remains: a case-insensitive `grep` for it returns nothing.
+- The app boots on `<slug>-check` and shows its home screen in English, then in French with `EXPO_PUBLIC_LOCALE=fr`. Verify with one screenshot per language.
+- `grep -rn '__[A-Z_]*__'` finds only `__DEV__`.
 - Commit done.

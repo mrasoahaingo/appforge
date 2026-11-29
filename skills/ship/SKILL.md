@@ -1,12 +1,16 @@
 ---
 name: ship
-description: appforge phase 9. Production iOS build with EAS, upload to TestFlight, then submission for Apple review on the user's explicit go-ahead.
+description: appforge phase 9. Production iOS builds with EAS (an early one right after the skeleton, the final one after the audit), TestFlight, then attachment and submission for Apple review through the App Store Connect API, on the user's explicit go-ahead.
 disable-model-invocation: true
 ---
 
 # Phase 9: delivery
 
-Load `expo:eas-app-stores` for up-to-date EAS details.
+Load `expo:eas-app-stores` for up-to-date EAS details. `ASC=${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs`, `B=<bundle id>`.
+
+Steps 1 to 4 run **twice**:
+- **early**, in the background right after phase 2 (see `forge`): the build content does not matter, but the credentials, the App Store Connect record, the name reservation and `ascAppId` are settled while the app is being built;
+- **final**, once the code is frozen after phase 6.
 
 ## Accounts and reused credentials
 
@@ -17,10 +21,10 @@ From the profile (`~/.config/appforge/profile.md`):
 
 ## Steps
 
-1. `eas whoami`, then `eas init` in `apps/mobile`.
+1. `eas whoami`, then `eas init` in `apps/mobile` (first time only).
    - After `--force`, keep only `extra.eas.projectId` and `owner` in `app.json`, because it copies in the whole evaluated `extra`.
    - The Expo slug must not change afterwards, otherwise "Slug does not match".
-2. **An app's first build**: setting up credentials fails with `--non-interactive`. Run it in a pseudo-terminal driven by a file:
+2. **First build of an app only**: setting up credentials fails with `--non-interactive`. Run it in a pseudo-terminal driven by a file:
 
    ```bash
    python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/pty-run.py /tmp/<slug>-creds.log /tmp/<slug>-creds.in -- \
@@ -29,24 +33,31 @@ From the profile (`~/.config/appforge/profile.md`):
    echo '<ENTER>' >> /tmp/<slug>-creds.in        # tokens: <UP> <DOWN> <ENTER> <SPACE> <Y> <N>
    ```
 
-   In herdr, you can also run the command with `hc run` and answer with `hc send`.
+   In herdr, you can also run it with `hc run` and answer with `hc send`.
 3. **Build**:
 
    ```bash
    eas build -p ios --profile production --non-interactive --no-wait --json
    ```
 
-   Expect about 15 minutes. Follow with `eas build:view <id> --json`, without a tight `sleep` loop: one check every 5 minutes.
+   It takes about 15 minutes, longer in the free-tier queue. Check `eas build:view <id> --json` every 5 minutes at most, and do other work in between.
 4. **TestFlight**: `eas submit -p ios --profile production --id <build>`.
    - The first time, run it in the pseudo-terminal: it creates the App Store Connect record, which reserves the name, and the internal "Team (Expo)" group.
    - Then put `ascAppId` and `appleTeamId` in `eas.json`: later uploads run non-interactively.
    - Status: `eas submit:status -p ios --profile production --json --non-interactive`. Apple's processing takes 10 to 45 minutes.
 5. **Variables**: with no production `EXPO_PUBLIC_*` variables on EAS, the build runs in guest mode, which is intended for 1.0. `apps/mobile/ios/` stays ignored by git: EAS regenerates the native project.
-6. **Ask the user to test** on their iPhone (5 minutes): the main flow, the app in the background (Live Activity), the widget, then the phone set to English.
-7. **Submission**: only once phase 8 is complete **and** the user has said to submit. In App Store Connect: "Add for Review", then "Submit". Check that the status becomes "Waiting for Review". Review takes up to 48 hours.
-8. After approval: App Store badge and listing link on the website, then redeploy.
+6. **Attach the final build** once Apple has processed it: `node $ASC build $B`, which picks the latest valid build of the version, or `--build <n>`. Then `node $ASC status $B` must be all ✔.
+7. **Ask the user to test** the TestFlight build on their iPhone (5 minutes): the main flow, the app in the background (Live Activity), the widget, then the phone set to English.
+8. **Submission**: only once `status` is all ✔, the browser-only items of phase 8 are done, **and** the user has said to submit:
+
+   ```bash
+   node $ASC submit $B --yes
+   ```
+
+   `status` then shows "Waiting for Review". Review takes up to 48 hours.
+9. After approval: App Store badge and listing link on the website, then redeploy.
 
 ## Done when
 
-- The build is on TestFlight, with its link in the log.
+- The final build is on TestFlight and attached, with its link in the log.
 - Either the version is "Waiting for Review", or the exact list of what is missing to submit is under "waiting on the user".

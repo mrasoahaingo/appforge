@@ -1,0 +1,11 @@
+# The website only needs apps/web, packages/core and the monorepo files.
+# Patterns anchored at the root ("/"): without the slash, a name would also
+# exclude any folder with the same name deeper in apps/web.
+node_modules
+/apps/mobile
+/art
+/scripts
+/docs
+**/.next
+**/.turbo
+**/.env*

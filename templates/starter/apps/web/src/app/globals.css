@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/*
+ * __APP_NAME__ design tokens. The same as the mobile app
+ * (apps/mobile/src/global.css). Dark theme only. Tailwind's default palette is
+ * removed: only these colors exist.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Surfaces */
+  --color-ink: #0e0f13; /* page background */
+  --color-surface: #15171d; /* surface */
+  --color-card: #1d2028; /* card */
+  --color-raise: #272b35; /* tracks */
+  --color-line: rgba(226, 232, 255, 0.1); /* hairlines */
+
+  /* Text */
+  --color-fg: #f3f4f8; /* primary */
+  --color-muted: #b0b5c3; /* secondary */
+  --color-dim: #858b9b; /* tertiary */
+
+  /* Action */
+  --color-accent: #9fb4ff;
+  --color-accent-deep: #6f86e8;
+  --color-on-accent: #0b1233; /* text on an accent fill */
+
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.23, 1, 0.32, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--color-ink);
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* "Reduce motion": everything appears in place, without movement. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

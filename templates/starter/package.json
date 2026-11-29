@@ -1,0 +1,20 @@
+{
+  "name": "__APP_SLUG__",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "scripts": {
+    "mobile": "pnpm --filter @__APP_SLUG__/mobile start",
+    "ios": "pnpm --filter @__APP_SLUG__/mobile ios",
+    "web": "pnpm --filter @__APP_SLUG__/web dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "images:generate": "node scripts/generate-images.mjs",
+    "images:build": "node scripts/build-image-assets.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

@@ -1,47 +1,70 @@
 ---
 name: store
-description: appforge phase 8. App Store listing in English and French (store.config.json), screenshots framed and resized to Apple's formats, upload with eas metadata, and App Store Connect filled in through Chrome.
+description: appforge phase 8. App Store listing in English and French (store.config.json), screenshots framed and resized to Apple's formats, everything pushed through the App Store Connect API (asc.mjs), with the browser only for the few pages the API does not cover.
 disable-model-invocation: true
 ---
 
 # Phase 8: store listing
 
+Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs` does the same through Apple's API; the browser is left with two short pages. Commands below run from `apps/mobile`, with `ASC=${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs` and `B=<bundle id>`.
+
 ## Steps
 
-1. **`apps/mobile/store.config.json`**, in `en-US` and `fr-FR`. Model: the reference app's.
-   - Limits: subtitle of 30 characters at most, keywords of 100 characters at most, no keyword repeating the title.
+1. **`store.config.json`** (the file `eas metadata` also reads), in `en-US` and `fr-FR`:
+   - `apple.info[locale]`: `title`, `subtitle` (30 characters at most), `description`, `keywords` (100 characters at most in total, no word repeating the title), `promoText`, `marketingUrl`, `supportUrl`, `privacyPolicyUrl` (phase 7 URLs).
    - **Every feature mentioned exists in the build being sent.** No mention of what is coming (Plus, accounts), no medical or weight-loss promise.
    - Use the complaints from the study (phase 1) as selling points: no account, no questionnaire, no paywall in front of the main gesture.
-   - Categories; support, marketing and privacy URLs (phase 7).
+   - `apple.categories`, `apple.copyright` ("<year> <Name>").
+   - `apple.review.notes`, in English: no account needed, everything stays on the device. The contact itself comes from `~/.config/appforge/asc.json`, never from the repo.
+   - `apple.advisory`: the age rating answers, using App Store Connect's `ageRatingDeclaration` attribute names, all `NONE` / `false` for a typical health or utility app. If Apple rejects an attribute name, `asc.mjs` prints the error; fix the name and push again.
 
-2. **Screenshots**, 6 per language:
-   - Take them with the harness (`sim`), one language at a time, on a 6.9" iPhone, into `store/screenshots/<language>/NN-name.png`.
+2. **`store/asc.json`**, for what `eas metadata` has no field for:
+
+   ```json
+   { "price": "free", "releaseType": "AFTER_APPROVAL",
+     "availability": { "excludeTerritories": ["CHN"], "availableInNewTerritories": true } }
+   ```
+
+   Excluding mainland China avoids having to provide a local license.
+
+3. **Screenshots**, 6 per language:
+   - Take them with the harness (`sim`), one language at a time, on a 6.9" iPhone, into `store/screenshots/<locale>/NN-name.png`.
    - Titles go in `store/captions.json`.
-   - Framing: `node apps/mobile/store/compose.mjs`. It uses headless Chrome, the app's typeface and the art direction's background, and outputs 1320 × 2868.
-   - App Store Connect then asked for the 6.1/6.3" size: also produce **1206 × 2622** (`sips -z 2622 1206`) in `store/framed-6.3/`.
+   - Framing: `node store/compose.mjs`. It uses headless Chrome and outputs 1320 × 2868 into `store/framed/`.
+   - Also produce 1206 × 2622 (`sips -z 2622 1206`) into `store/framed-6.3/`: App Store Connect asked for that size on Fastkind.
    - Look at every final image.
 
-3. **App Store Connect record.** It was created by the first `eas submit` (phase 9). If it does not exist yet, do the TestFlight build first.
-   - Upload the texts: `eas metadata:push --profile production` in `apps/mobile`. In Fastkind, **only English got filled in**: check every language after uploading.
+4. **Push**, after a dry run:
 
-4. **App Store Connect in Chrome.** Load the `claude-in-chrome` skill. The user must be signed in; otherwise, add it to "waiting on the user".
-   - **Screenshots**: on each language's page, and the French version replaces the English "Using Existing Assets" (`file_upload`).
-   - **French texts**, typed by hand if empty, then checked after reloading.
-   - **Build** attached to the version, with automatic release after approval.
-   - **App Review Information**:
-     - "Sign-in required" unchecked;
-     - a note in English: no account needed, everything stays on the device;
-     - **contact**: the user's first name, last name and phone. Ask for them; never guess.
-   - **Copyright**: "<year> <Name>".
+   ```bash
+   node $ASC push $B --dry-run      # read-only: shows every write it would make
+   node $ASC push $B
+   node $ASC screenshots $B --dir store/framed --dir store/framed-6.3
+   ```
+
+   `push` creates the version if needed and fills:
+   - texts in every language;
+   - categories;
+   - age rating;
+   - review information;
+   - copyright;
+   - release type;
+   - price;
+   - availability.
+
+   `screenshots` replaces each set and infers the display type from the image size.
+
+5. **Verify**: `node $ASC status $B`. Every line shows ✔ except the build, which phase 9 attaches. This replaces rereading each language by hand: Fastkind's French listing was found empty at submission time.
+
+6. **Browser, for the pages the API does not cover.** Load the `claude-in-chrome` skill.
    - **App Privacy**: "Data Not Collected" for a guest-mode 1.0.
-   - **Age rating**: questionnaire, usually 9+ for a health app without sensitive content.
-   - **Price**: free. **Availability**: every country except mainland China. That choice avoids having to provide a local license.
    - **Regulated medical device**: "No" if the app neither measures nor diagnoses anything.
-   - **Digital Services Act** (trader status, at account level, under Business): **up to the user**. Without it, the app is not distributed in the EU.
+   - **Digital Services Act**: only if `dsa_declared` is not `yes` in the profile, and it is **up to the user**. Without it, the app is not distributed in the EU.
+
+   If Chrome does not respond, add these items to "Waiting on the user" with the exact clicks, and move on.
 
 ## Done when
 
-- Every field of the version is filled in, in both languages.
-- Screenshots in place in both languages.
-- Only the things waiting on the user (contact, DSA) remain, listed in the log.
-- Screenshots and `store.config.json` committed.
+- `asc.mjs status` is all ✔ except the build.
+- App Privacy and the medical device declaration are done, or listed under "Waiting on the user".
+- `store.config.json`, `store/asc.json` and the screenshots are committed.

@@ -20,6 +20,22 @@ Folder: `<projects>/<slug>` · Bundle: `<bundle_prefix>.<slug>` · ASC record: �
 - [ ] 10. v1.1: accounts (`auth`)
 - [ ] 11. v1.1: revenue (`monetize`)
 
+## Metrics
+
+<!-- forge fills Start and End (local time, YYYY-MM-DDTHH:MM); forge-metrics.py --write fills the rest. Target for 1.0: about 4 hours active. -->
+
+| Phase | Start | End | Active | Output | Cache read | Cache write |
+|---|---|---|---|---|---|---|
+| 1 pitch | | | | | | |
+| 2 scaffold | | | | | | |
+| 3 build | | | | | | |
+| 4 art | | | | | | |
+| 5 onboarding | | | | | | |
+| 6 audit | | | | | | |
+| 7 site | | | | | | |
+| 8 store | | | | | | |
+| 9 ship | | | | | | |
+
 ## Waiting on the user
 
 <!-- One line per item: what, why, which phase it blocks. Remove the line once done. -->

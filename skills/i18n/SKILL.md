@@ -10,7 +10,7 @@ Fastkind was translated on day 2, which took 4 agents and a pass over every scre
 
 ## Mechanics
 
-If the reference app has a `docs/I18N.md`, it is the source: copy it into the app's `docs/I18N.md`. Otherwise, the essentials:
+Apps generated from the starter already have the mechanism and a `docs/I18N.md` to fill in (tone, glossary). The essentials:
 
 - **Foundation**: `packages/core/src/i18n.ts` (`defineStrings`, `pick`, `setLocale`, `getLocale`, `getLocaleTag`, `withLocale`, `resolveLocale`). No library.
 - **Strings live next to the code** that displays them, in `strings.ts`, shaped `{ en, fr }`. `fr` has exactly the shape of `en`, and the compiler checks it. A string that depends on a value is a function: each language handles its own plurals and word order.

@@ -1,0 +1,28 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "categories": ["<PRIMARY_CATEGORY>", "<SECONDARY_CATEGORY>"],
+    "info": {
+      "en-US": {
+        "title": "__APP_NAME__",
+        "subtitle": "<Up to 30 characters>",
+        "promoText": "<Up to 170 characters. Can change without a new build.>",
+        "description": "<What the app does, in plain words. Only mention what exists in the build being sent.>\n\nIn English and French.",
+        "keywords": ["<keyword>", "<keyword>"],
+        "marketingUrl": "https://<domain>",
+        "supportUrl": "https://<domain>/support",
+        "privacyPolicyUrl": "https://<domain>/privacy"
+      },
+      "fr-FR": {
+        "title": "__APP_NAME__",
+        "subtitle": "<30 caractères au plus>",
+        "promoText": "<170 caractères au plus. Modifiable sans nouveau build.>",
+        "description": "<Ce que fait l’app, en mots simples. Ne citer que ce qui existe dans le build envoyé.>\n\nEn français et en anglais.",
+        "keywords": ["<mot-clé>", "<mot-clé>"],
+        "marketingUrl": "https://<domain>/fr",
+        "supportUrl": "https://<domain>/fr/support",
+        "privacyPolicyUrl": "https://<domain>/fr/privacy"
+      }
+    }
+  }
+}

@@ -76,7 +76,8 @@ Situations that don't start at phase 1, then join the main flow.
 | "It breaks with long text / on small phones" | `/break-ui` (part of `audit`) |
 | "The animations feel off" | `/review-animations` (part of `audit`), or `/ask-emil` for anything motion |
 | "I can't see the screen / Metro won't connect" | `sim` |
-| "What's left before I can submit?" | the "Waiting on the user" section, then `store` and `ship` |
+| "What's left before I can submit?" | `node ${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs status <bundle>`, the "Waiting on the user" section, then `store` and `ship` |
+| "How long did it take, where did the tokens go?" | `python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/forge-metrics.py <repo>`; the Metrics table in `docs/FORGE.md` |
 | "Apple rejected it" | read the rejection, fix, then `ship` again; if it's about the listing or privacy, `store` |
 | "Should I add a paywall?" | not before 1.0; then `monetize` |
 | "Users want to sync between devices" | `auth` |

@@ -16,6 +16,17 @@ The method comes from a real app, **Fastkind**, an intermittent fasting tracker 
 
 > Apps produced are in English by default, with French as a second language.
 
+## One evening instead of three days
+
+Fastkind took 2.5 calendar days. Claude was actually working about 10 hours of that, and wrote 1.3M tokens, but read 444M tokens back from cache: long sessions rereading their whole context at every turn. The rest was waiting, on the user, on Apple, on usage limits. appforge targets **one evening, about 4 hours of work, for a 1.0**:
+
+- **No rework**: the traps already hit are rules (wrong name, translation after the fact, four onboarding iterations, an empty French listing…).
+- **Everything the user must provide is asked at minute 0**: review contact, contact email, API key, budget. Then the run goes unattended until the go-ahead to submit.
+- **Each phase runs in a fresh-context subagent**, mechanical phases on a cheaper model, so the conductor's context stays small.
+- **Long waits start early**: the first EAS build, App Store Connect record and placeholder website go out right after the skeleton, while the app is being built.
+- **Scripts instead of tokens**: the app is generated from a starter template (`new-app.mjs`), the App Store listing goes through Apple's API instead of the browser (`asc.mjs`), and screenshots are framed by script.
+- **Measured**: `forge-metrics.py` fills a per-phase table of active time and tokens in each app's log, so every run shows where the evening went.
+
 ## Commands
 
 | Command | Role |
@@ -23,14 +34,14 @@ The method comes from a real app, **Fastkind**, an intermittent fasting tracker 
 | `/appforge:ask-mike` | router: reads where your app stands and suggests the next command |
 | `/appforge:forge <pitch>` | conductor: runs every phase and keeps the log; `/appforge:forge resume <folder>` to continue |
 | `/appforge:pitch` | 1. framing: competitors, negative reviews, name, `docs/PLAN.md` |
-| `/appforge:scaffold` | 2. pnpm monorepo (Expo, Next.js, `packages/core`), bilingual, booting on the simulator |
+| `/appforge:scaffold` | 2. app generated from the starter template (Expo, Next.js, `packages/core`), bilingual, booting on the simulator |
 | `/appforge:build` | 3. tested core, single-gesture screen, widget, Live Activity, every state checked on screen |
 | `/appforge:art` | 4. art direction and generated visuals (Kie.ai) |
 | `/appforge:onboarding` | 5. Demo-First onboarding, picked from three prototypes |
 | `/appforge:audit` | 6. engagement audit (`ux-audit`), extreme data (`/break-ui`), motion review, then fixes |
 | `/appforge:site` | 7. EN/FR Next.js website on Vercel, legal pages, home page |
-| `/appforge:store` | 8. App Store listing, framed screenshots, App Store Connect |
-| `/appforge:ship` | 9. EAS, TestFlight, submission on go-ahead |
+| `/appforge:store` | 8. App Store listing and framed screenshots, pushed through the App Store Connect API |
+| `/appforge:ship` | 9. EAS, TestFlight, build attached and submitted through the API on go-ahead |
 | `/appforge:auth` | 10. (v1.1) Clerk accounts, Supabase, guest-to-account merge |
 | `/appforge:monetize` | 11. (v1.1) Plus offer with RevenueCat, transparent subscription |
 | `/appforge:ux-audit` | standalone: scores any app, from its code, screenshots or App Store listing, against the six-step engagement framework, and flags dark patterns |
@@ -58,7 +69,8 @@ The audit grid, [`references/engagement-checklist.md`](references/engagement-che
 
 - macOS with Xcode and an iOS simulator; Node and pnpm; Python 3; `curl` and `dig`.
 - Accounts, signed in through their CLIs: Expo/EAS, Apple Developer, Vercel; then Clerk and RevenueCat for 1.1.
-- Chrome with the Claude extension, for App Store Connect.
+- An App Store Connect API key (Team Key, role App Manager), for `asc.mjs`.
+- Chrome with the Claude extension, for the few App Store Connect pages the API does not cover (App Privacy, medical device declaration).
 - A [Kie.ai](https://kie.ai) key for visuals (optional).
 - Claude Code. The plugin relies on third-party skills when they are installed: the Expo plugin, `clerk-cli`, `/hallmark`, `/break-ui`, `/prototype`, `review-animations`, `claude-in-chrome`. Without them, the steps still work, with fewer guardrails.
 
@@ -76,13 +88,14 @@ mkdir -p ~/.config/appforge
 cp ~/.claude/plugins/marketplaces/appforge/references/profile.example.md ~/.config/appforge/profile.md
 ```
 
-Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appforge:forge` creates it with you on the first run.
+Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appforge:forge` creates it with you on the first run. App Store Connect credentials and your App Review contact go in `~/.config/appforge/asc.json` (format in `profile.example.md`), next to the `.p8` key.
 
-**Reference app**: `scaffold` copies an app you have already built (`reference_app` in the profile), which saves redoing the delicate setup (Metro, NativeWind, widgets, dev harness). Without a reference app, it starts from `create-expo-app` and `create-next-app` and rebuilds the structure described in the skill. Your first app then serves as the reference for the next ones.
+**Starter template**: `scaffold` generates each app from `templates/starter` with `scripts/new-app.mjs`. It is a small but real app (one-tap home screen, persisted store, example rule with tests, dev harness, site-only website with legal pages, image and screenshot scripts) that installs, passes its checks, bundles for iOS and builds its website. Widget and Live Activity are documented snippets in `apps/mobile/src/widgets/README.md`, enabled per app.
 
 ## Contents
 
 - `skills/`: one command per folder.
+- `templates/starter/`: the app template used by `scaffold`.
 - `references/`:
   - `lessons.md`: lessons from Fastkind;
   - `engagement-checklist.md`: the audit grid (six-step framework, onboarding, monetization, dark patterns);
@@ -94,12 +107,17 @@ Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appf
   - `store-research.py`: a category's apps and their 1-2 star reviews (Apple's public iTunes Search API and RSS feeds);
   - `name-check.py`: App Store namesakes and domain DNS;
   - `pty-run.py`: drives, through a file, a CLI that requires a terminal (`eas credentials`, the first `eas submit`);
-  - `recap-sessions.py`: history of exchanges with Claude Code about an app.
+  - `recap-sessions.py`: history of exchanges with Claude Code about an app;
+  - `new-app.mjs`: generates an app from the starter template;
+  - `asc.mjs`: App Store Connect through Apple's API (listing texts, categories, age rating, review information, price, availability, screenshots, build, submission, status);
+  - `forge-metrics.py`: active time and tokens per phase, from Claude Code transcripts.
 
 ## Limits
 
 - iOS first: Android has not been done end to end yet.
 - The plugin has been used for one app. It will change with each new app.
+- `asc.mjs` follows Apple's API documentation but has not yet run against a real App Store Connect account; run `push --dry-run` and `status` first.
+- The starter has been installed, checked, bundled and built, but not yet run on a simulator through a native build.
 - The legal notice approach described (publisher with no address for a free app) reflects French law as understood for this project: it is not legal advice.
 
 ## License

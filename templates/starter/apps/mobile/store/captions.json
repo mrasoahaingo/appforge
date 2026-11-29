@@ -1,0 +1,17 @@
+{
+  "_config": {
+    "accentColor": "#9FB4FF"
+  },
+  "en-US": {
+    "home": {
+      "title": "One tap, <em>every day</em>",
+      "subtitle": "__TAGLINE_EN__"
+    }
+  },
+  "fr-FR": {
+    "home": {
+      "title": "Un tap, <em>chaque jour</em>",
+      "subtitle": "__TAGLINE_FR__"
+    }
+  }
+}

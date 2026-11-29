@@ -1,0 +1,29 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import 'nativewind/theme';
+
+/*
+ * __APP_NAME__ design tokens. Dark theme only, neutral until the art phase
+ * picks a direction: change them here AND in `theme.ts` (animated styles,
+ * SVG and the navigation theme read the same values from there).
+ */
+@theme {
+  /* Surfaces */
+  --color-ink: #0e0f13; /* app background */
+  --color-surface: #15171d; /* surface, sheets */
+  --color-card: #1d2028; /* card */
+  --color-raise: #272b35; /* pressed card, tracks */
+  --color-line: rgba(226, 232, 255, 0.1); /* hairlines */
+
+  /* Text */
+  --color-fg: #f3f4f8; /* primary */
+  --color-muted: #b0b5c3; /* secondary */
+  --color-dim: #858b9b; /* tertiary */
+
+  /* Action */
+  --color-accent: #9fb4ff;
+  --color-accent-deep: #6f86e8;
+  --color-on-accent: #0b1233; /* text on an accent fill */
+}

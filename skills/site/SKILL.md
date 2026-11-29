@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Phase 7: website
 
+A placeholder version of this site (the starter's) is deployed right after phase 2, so the URLs exist early; this phase turns it into the real one.
+
 Apple requires a support URL and a privacy policy. The website hosts them, and serves as the landing page for the email sign-in link in 1.1.
 
 ## Steps
