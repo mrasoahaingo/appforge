@@ -26,12 +26,13 @@ The method comes from a real app, **Fastkind**, an intermittent fasting tracker 
 | `/appforge:build` | 3. tested core, single-gesture screen, widget, Live Activity, every state checked on screen |
 | `/appforge:art` | 4. art direction and generated visuals (Kie.ai) |
 | `/appforge:onboarding` | 5. Demo-First onboarding, picked from three prototypes |
-| `/appforge:audit` | 6. UX checklist, extreme data (`/break-ui`), motion review |
+| `/appforge:audit` | 6. engagement audit (`ux-audit`), extreme data (`/break-ui`), motion review, then fixes |
 | `/appforge:site` | 7. EN/FR Next.js website on Vercel, legal pages, home page |
 | `/appforge:store` | 8. App Store listing, framed screenshots, App Store Connect |
 | `/appforge:ship` | 9. EAS, TestFlight, submission on go-ahead |
 | `/appforge:auth` | 10. (v1.1) Clerk accounts, Supabase, guest-to-account merge |
 | `/appforge:monetize` | 11. (v1.1) Plus offer with RevenueCat, transparent subscription |
+| `/appforge:ux-audit` | standalone: scores any app, from its code, screenshots or App Store listing, against the six-step engagement framework, and flags dark patterns |
 | `/appforge:sim` | reference: driving and capturing the iOS simulator without taps |
 | `/appforge:i18n` | reference: English by default, French, no library |
 | `/appforge:recap` | an app's history, rebuilt from Claude Code sessions |
@@ -48,7 +49,7 @@ They apply to every app produced:
 - **1.0 ships free, in guest mode.** Accounts and the paid offer come in 1.1. The offer adds without ever taking away, appears after the Habit Moment, and the subscription is transparent.
 - **The listing only mentions what exists** in the build being sent.
 
-If you have your own UX doctrine (the `guidelines` file in the profile), it has the final say, and the audit checks the app against its checklist.
+The audit grid, [`references/engagement-checklist.md`](references/engagement-checklist.md), follows the six-step framework from the App Breakdown video ["How to design an app SO addictive people can't stop using it"](https://www.youtube.com/watch?v=NHIq3HnokOI) (Itch, Lazy Thumb, Paved Path, Slot Machine, Bottomless Pit, Piggy Bank), with an ethics verdict on each lever: the goal is a daily habit, not compulsion. If you have your own UX doctrine (the `guidelines` file in the profile), it adds to the grid and wins where they disagree.
 
 ## Requirements
 
@@ -81,6 +82,7 @@ Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appf
 - `skills/`: one command per folder.
 - `references/`:
   - `lessons.md`: lessons from Fastkind;
+  - `engagement-checklist.md`: the audit grid (six-step framework, onboarding, monetization, dark patterns);
   - `plan-template.md`: an app's plan;
   - `forge-journal.md`: the build log;
   - `agents-md-template.md`: an app's `AGENTS.md`;

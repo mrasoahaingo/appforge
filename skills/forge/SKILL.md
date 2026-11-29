@@ -42,14 +42,14 @@ Write the app's documentation (`docs/`, `README.md`, code comments) in the user'
 | 3 | Build | `build` | every fixture state seen on screen, in both languages |
 | 4 | Visuals | `art` | icon, splash screen, backgrounds, derived by script |
 | 5 | Onboarding | `onboarding` | Demo-First onboarding picked from 3 prototypes, motion reviewed |
-| 6 | Audit | `audit` | guidelines checklist, `/break-ui` and `/review-animations` handled |
+| 6 | Audit | `audit` (uses `ux-audit`) | engagement audit with no dark pattern left, `/break-ui` and `/review-animations` handled |
 | 7 | Website | `site` | site live on Vercel: home, support, privacy, terms, EN/FR |
 | 8 | Store listing | `store` | `store.config.json`, framed EN/FR screenshots, App Store Connect filled in |
 | 9 | Delivery | `ship` | build on TestFlight, then submission **on explicit go-ahead** |
 | 10 | v1.1: accounts | `auth` | end-to-end Clerk sign-in, guest-to-account merge, account deletion |
 | 11 | v1.1: revenue | `monetize` | Plus offer through RevenueCat, App Store Connect products, transparent subscription |
 
-`sim` (driving the simulator without taps) and `i18n` are references the other phases consult. `recap` rebuilds an app's history from past sessions.
+`sim` (driving the simulator without taps) and `i18n` are references the other phases consult. `ux-audit` also runs on its own, on any app or a competitor's listing. `recap` rebuilds an app's history from past sessions.
 
 **Release strategy**: 1.0 ships **free, in guest mode**, with no account and no paywall. That is how Fastkind was submitted in 3 days. Accounts and Plus come in 1.1. The 1.1 code can already exist in 1.0, switched off by flags (`isCloudEnabled`, `LEGAL.features`), as in Fastkind.
 

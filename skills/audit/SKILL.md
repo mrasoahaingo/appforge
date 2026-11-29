@@ -1,6 +1,6 @@
 ---
 name: audit
-description: appforge phase 6. Checks the app's code against the guidelines checklist, breaks it with extreme data (/break-ui), reviews motion (/review-animations), then fixes everything.
+description: appforge phase 6. Runs the engagement audit (ux-audit) on the app's code, breaks it with extreme data (/break-ui), reviews motion (/review-animations), then fixes everything.
 disable-model-invocation: true
 ---
 
@@ -10,10 +10,9 @@ Three independent passes, then one grouped fix. Audit **the code**, not the plan
 
 ## Steps
 
-1. **Guidelines.**
-   - Launch a read-only Explore agent, "very thorough".
-   - Its prompt: check in the code every item of the checklist in `<guidelines>` (last section), with file and line for each verdict. Without guidelines, use the product rules in the plugin README.
-   - Result in three columns: **followed**, **to add**, **deliberate departure**. A deliberate departure must be justified in `docs/PLAN.md`.
+1. **Engagement audit.**
+   - Follow `${CLAUDE_PLUGIN_ROOT}/skills/ux-audit/SKILL.md` in Code mode on the app. It scores the six-step framework, onboarding and monetization with evidence, flags dark patterns, and writes `docs/UX-AUDIT.md`. It can run in a read-only Explore agent, "very thorough", given that skill file as its brief.
+   - Every deliberate departure must be justified in `docs/PLAN.md`; every dark pattern is fixed, without exception.
    - Add everything that is simple and compatible with the app's rules. In Fastkind:
      - the rating prompt after a moment of value (5th fast, never cold);
      - the card that helps install the widget;
@@ -30,5 +29,5 @@ Three independent passes, then one grouped fix. Audit **the code**, not the plan
 ## Done when
 
 - A table of the three passes is in the log, each finding marked fixed and verified (screen or code), or dismissed with its reason.
-- `docs/PLAN.md` has an up-to-date "Audit against the guidelines checklist" section.
+- `docs/UX-AUDIT.md` is up to date, with no dark pattern left, and `docs/PLAN.md` justifies every deliberate departure.
 - `pnpm check` green.
