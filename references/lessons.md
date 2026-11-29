@@ -13,8 +13,8 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | `eas metadata:push` filled in English only | the French listing found empty at submission time | reread every language in App Store Connect after uploading |
 | App Store Connect asked for 6.1/6.3" screenshots, not 6.9" | last-minute resizing | produce 1320 × 2868 and 1206 × 2622 |
 | A postal address was requested for the legal notice | a question to the user for nothing | for a free 1.0: publisher = app name + a dedicated Gmail, host named; full identity only before selling |
-| Apple review contact: phone required | submission delayed | ask the user for it as early as phase 8 |
-| Digital Services Act not declared | the app is not distributed in the EU until it is | add it to "waiting on the user" as early as phase 8 |
+| Apple review contact: phone required | submission delayed | ask the user for it at minute 0 |
+| Digital Services Act not declared | the app is not distributed in the EU until it is | add it to "waiting on the user" as early as phase 9 |
 | Metro and the command servers killed at the background task limit | repeated restarts | `hc run --outlive-parent` in herdr; otherwise a long timeout, and tell the user |
 | Port 8081 taken by another project, `RCT_jsLocation` ignored | the app loaded the other project's bundle | build with `--port` baked in |
 | A user message meant for another session ("the reader") | — | say so, change nothing, offer both readings |
@@ -27,7 +27,7 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | Collapsed Dynamic Island: circular `ProgressView` with a black disc to hide its built-in timer text | the digits spilled out on a real device, unseen on the simulator | no circular `ProgressView` in the island: a fixed SF Symbol and the timer (`widgets/README.md`) |
 | Email sign-in by link, which opened the website then returned to the app | a dependency on the deployed site, twice the sign-in code | one code flow for email and SMS (`auth`) |
 | Production build profile without an explicit EAS environment | the production variables (Clerk, Supabase) at risk of not being read | `"environment": "production"` in the overlay's `eas.json` |
-| 1.0 shipped free, Plus pushed to 1.1; the optional account (code by email or SMS) added just before submission | — | submit fast with no paywall; an account only if it stays optional and deletable, with a review video showing creation and deletion (`store`) |
+| 1.0 submitted free with an optional account (code by email or SMS), Plus pushed to 1.1 | the account added late, just before submission | the account is phase 7 of 1.0: optional, deletable, never in front of the main gesture; a review video shows creation and deletion (`store`) |
 
 ## What worked, to do again
 

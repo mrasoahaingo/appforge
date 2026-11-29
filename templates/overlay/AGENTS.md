@@ -10,7 +10,7 @@ __TAGLINE_EN__ Framing and decisions: `docs/PLAN.md`. Build log: `docs/FORGE.md`
 - **__APP_NAME__ Plus adds, it never takes away** (once it exists). The offer only shows at the places listed in `screens/plus/entry-points.tsx`: never on open, during <the gesture>, or during onboarding; no countdown, no pre-checked box.
 - Rules live only in `packages/core`, with their tests (example: `streak.ts`). Neither a database nor `apps/web` rewrite them.
 - Elapsed time is computed from timestamps, never by accumulating a timer.
-- Feature flags live in `apps/mobile/src/config.ts` (`isCloudEnabled`, `isPlusEnabled`, `isSocialSignInEnabled`): all off in 1.0, guest mode.
+- Feature flags live in `apps/mobile/src/config.ts` (`isCloudEnabled`, `isPlusEnabled`, `isSocialSignInEnabled`): `isCloudEnabled` is switched on by `/appforge:auth` (optional account in 1.0, guest mode without keys); the other two stay off in 1.0.
 - Widget and Live Activity (`apps/mobile/src/widgets/README.md`): no `null` in props, isolated component (nothing declared outside its function exists there), `expo-widgets` loaded on demand, never at startup (absent from Expo Go). Live Activity: only show what stays true for hours; start the new one before stopping the old one.
 - Visuals: `pnpm images:generate` (Kie.ai, paid, never `--force` without being asked) then `pnpm images:build`; do not edit `apps/mobile/assets/images` by hand.
 - The font (Inter) is embedded by the `expo-font` plugin: changing it needs `pnpm exec expo prebuild -p ios` and a native build. Expo Go loads it at runtime (`src/dev/expo-go-fonts.ts`).

@@ -6,8 +6,9 @@ import { getLocale } from '@__APP_SLUG__/core';
 export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '');
 
 /**
- * Feature flags. 1.0 ships free, in guest mode: everything stays on the
- * device, no account, no purchase. Each flag is switched on by the phase that
+ * Feature flags. 1.0 ships free: everything works in guest mode, on the
+ * device; the optional account comes with phase 7. No purchase before 1.1.
+ * Each flag is switched on by the phase that
  * brings the feature (`/appforge:auth`, `/appforge:monetize`), usually from
  * the presence of its keys, e.g. `CLERK_KEY !== '' && SUPABASE_URL !== ''`.
  */

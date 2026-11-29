@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Phase 3: build
 
-Fastkind's order (its "3-day execution plan"): the offline core first, then what adds value, and accounts only in 1.1.
+Fastkind's order (its "3-day execution plan"): the offline core first, then what adds value; the optional account comes after the audit (phase 7).
 
 ## Skills to load
 

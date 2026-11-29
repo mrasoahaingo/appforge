@@ -39,10 +39,10 @@ Fastkind took 2.5 calendar days. Claude was actually working about 10 hours of t
 | `/appforge:art` | 4. art direction and generated visuals (Kie.ai) |
 | `/appforge:onboarding` | 5. Demo-First onboarding, picked from three prototypes |
 | `/appforge:audit` | 6. engagement audit (`ux-audit`), extreme data (`/break-ui`), motion review, then fixes |
-| `/appforge:site` | 7. EN/FR Next.js website on Vercel, legal pages, home page |
-| `/appforge:store` | 8. App Store listing and framed screenshots, pushed through the App Store Connect API |
-| `/appforge:ship` | 9. EAS, TestFlight, build attached and submitted through the API on go-ahead |
-| `/appforge:auth` | 10. (v1.1) Clerk accounts, Supabase, guest-to-account merge |
+| `/appforge:auth` | 7. optional account: sign-in by code (email or SMS) with Clerk, Supabase sync, guest-to-account merge, deletion |
+| `/appforge:site` | 8. EN/FR Next.js website on Vercel, legal pages, home page |
+| `/appforge:store` | 9. App Store listing and framed screenshots, pushed through the App Store Connect API |
+| `/appforge:ship` | 10. EAS, TestFlight, build attached and submitted through the API on go-ahead |
 | `/appforge:monetize` | 11. (v1.1) Plus offer with RevenueCat, transparent subscription |
 | `/appforge:ux-audit` | standalone: scores any app, from its code, screenshots or App Store listing, against the six-step engagement framework, and flags dark patterns |
 | `/appforge:sim` | reference: driving and capturing the iOS simulator without taps |
@@ -60,7 +60,7 @@ They apply to every app produced:
 - **One gesture** on open, under the thumb, with a preselected setting. Nothing in front of it, except an onboarding of 2 or 3 skippable questions.
 - **Something earned from the first tap**, and no screen that shows zero.
 - **A kind tone**: no "failed", a streak that forgives, no guilt-tripping alerts.
-- **1.0 ships free, in guest mode.** Accounts and the paid offer come in 1.1. The offer adds without ever taking away, appears after the Habit Moment, and the subscription is transparent.
+- **1.0 ships free.** Everything works in guest mode; an optional account, by code, keeps the history across devices. The paid offer comes in 1.1. The offer adds without ever taking away, appears after the Habit Moment, and the subscription is transparent.
 - **The listing only mentions what exists** in the build being sent.
 
 The audit grid, [`references/engagement-checklist.md`](references/engagement-checklist.md), follows the six-step framework from the App Breakdown video ["How to design an app SO addictive people can't stop using it"](https://www.youtube.com/watch?v=NHIq3HnokOI) (Itch, Lazy Thumb, Paved Path, Slot Machine, Bottomless Pit, Piggy Bank), with an ethics verdict on each lever: the goal is a daily habit, not compulsion. If you have your own UX doctrine (the `guidelines` file in the profile), it adds to the grid and wins where they disagree.
@@ -68,7 +68,7 @@ The audit grid, [`references/engagement-checklist.md`](references/engagement-che
 ## Requirements
 
 - macOS with Xcode and an iOS simulator; Node and pnpm; Python 3; `curl` and `dig`.
-- Accounts, signed in through their CLIs: Expo/EAS, Apple Developer, Vercel; then Clerk and RevenueCat for 1.1.
+- Accounts, signed in through their CLIs: Expo/EAS, Apple Developer, Vercel, Clerk; then RevenueCat for 1.1.
 - An App Store Connect API key (Team Key, role App Manager), for `asc.mjs`.
 - Chrome with the Claude extension, for the few App Store Connect pages the API does not cover (App Privacy, medical device declaration).
 - A [Kie.ai](https://kie.ai) key for visuals (optional).

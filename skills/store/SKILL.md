@@ -1,19 +1,19 @@
 ---
 name: store
-description: appforge phase 8. App Store listing in English and French (store.config.json), screenshots framed and resized to Apple's formats, everything pushed through the App Store Connect API (asc.mjs), with the browser only for the few pages the API does not cover.
+description: appforge phase 9. App Store listing in English and French (store.config.json), screenshots framed and resized to Apple's formats, everything pushed through the App Store Connect API (asc.mjs), with the browser only for the few pages the API does not cover.
 disable-model-invocation: true
 ---
 
-# Phase 8: store listing
+# Phase 9: store listing
 
 Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs` does the same through Apple's API; the browser is left with two short pages. Commands below run from `apps/mobile`, with `ASC=${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs` and `B=<bundle id>`.
 
 ## Steps
 
 1. **`store.config.json`** (the file `eas metadata` also reads), in `en-US` and `fr-FR`:
-   - `apple.info[locale]`: `title`, `subtitle` (30 characters at most), `description`, `keywords` (100 characters at most in total, no word repeating the title), `promoText`, `marketingUrl`, `supportUrl`, `privacyPolicyUrl` (phase 7 URLs).
-   - **Every feature mentioned exists in the build being sent.** No mention of what is coming (Plus, accounts), no medical or weight-loss promise.
-   - Use the complaints from the study (phase 1) as selling points: no account, no questionnaire, no paywall in front of the main gesture.
+   - `apple.info[locale]`: `title`, `subtitle` (30 characters at most), `description`, `keywords` (100 characters at most in total, no word repeating the title), `promoText`, `marketingUrl`, `supportUrl`, `privacyPolicyUrl` (phase 8 URLs).
+   - **Every feature mentioned exists in the build being sent.** No mention of what is coming (Plus), no medical or weight-loss promise.
+   - Use the complaints from the study (phase 1) as selling points: no required account, no questionnaire, no paywall in front of the main gesture.
    - `apple.categories`, `apple.copyright` ("<year> <Name>").
    - `apple.review.notes`, in English, numbered sections (model: Fastkind's `store.config.json`):
      1. a screen recording on a physical iPhone, from launch: the main flow and, if the app has accounts, account creation with the code then account deletion. **Attach the video to the reply in App Review**, and write so in the notes rather than a link;
@@ -62,10 +62,10 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 
    `screenshots` replaces each set and infers the display type from the image size.
 
-5. **Verify**: `node $ASC status $B`. Every line shows ✔ except the build, which phase 9 attaches. This replaces rereading each language by hand: Fastkind's French listing was found empty at submission time.
+5. **Verify**: `node $ASC status $B`. Every line shows ✔ except the build, which phase 10 attaches. This replaces rereading each language by hand: Fastkind's French listing was found empty at submission time.
 
 6. **Browser, for the pages the API does not cover.** Load the `claude-in-chrome` skill.
-   - **App Privacy**: "Data Not Collected" for a guest-mode 1.0.
+   - **App Privacy**: with the optional account, declare only what the account stores (contact info: email or phone; identifiers: user ID; the synced data), linked to the user, used for app functionality, **no tracking**. "Data Not Collected" only if the app has no account.
    - **Regulated medical device**: "No" if the app neither measures nor diagnoses anything.
    - **Digital Services Act**: only if `dsa_declared` is not `yes` in the profile, and it is **up to the user**. Without it, the app is not distributed in the EU.
 

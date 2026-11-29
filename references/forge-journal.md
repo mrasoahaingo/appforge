@@ -14,10 +14,10 @@ Folder: `<projects>/<slug>` · Bundle: `<bundle_prefix>.<slug>` · ASC record: �
 - [ ] 4. Visuals (`art`)
 - [ ] 5. Onboarding (`onboarding`)
 - [ ] 6. Audit (`audit`)
-- [ ] 7. Website (`site`)
-- [ ] 8. Store listing (`store`)
-- [ ] 9. Delivery (`ship`): TestFlight · submission
-- [ ] 10. v1.1: accounts (`auth`)
+- [ ] 7. Optional account (`auth`)
+- [ ] 8. Website (`site`)
+- [ ] 9. Store listing (`store`)
+- [ ] 10. Delivery (`ship`): TestFlight · submission
 - [ ] 11. v1.1: revenue (`monetize`)
 
 ## Metrics
@@ -32,9 +32,10 @@ Folder: `<projects>/<slug>` · Bundle: `<bundle_prefix>.<slug>` · ASC record: �
 | 4 art | | | | | | |
 | 5 onboarding | | | | | | |
 | 6 audit | | | | | | |
-| 7 site | | | | | | |
-| 8 store | | | | | | |
-| 9 ship | | | | | | |
+| 7 auth | | | | | | |
+| 8 site | | | | | | |
+| 9 store | | | | | | |
+| 10 ship | | | | | | |
 
 ## Waiting on the user
 

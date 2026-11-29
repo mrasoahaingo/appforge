@@ -30,7 +30,7 @@ This is the only moment forge waits for the user. Collect, in a **single message
    - `node ${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs check` (App Store Connect API key);
    - the Kie.ai key file from the profile is present;
    - `xcrun simctl list devices available | head`;
-   - `CLERK_MODE=agent clerk whoami < /dev/null` and `docker info`, only if v1.1 is planned.
+   - `CLERK_MODE=agent clerk whoami < /dev/null` and `docker info` (phase 7, the optional account).
 3. **Ask once**, only for what is still unknown. Skip what the profile or `~/.config/appforge/asc.json` already has:
    - anything the pitch leaves open that changes the product (who it is for, the single gesture). Everything else is decided alone;
    - the **App Review contact**: first name, last name, phone, email. Saved in `~/.config/appforge/asc.json` under `review`;
@@ -39,7 +39,7 @@ This is the only moment forge waits for the user. Collect, in a **single message
    - **Digital Services Act** trader status already declared on the Apple account? It is declared once per account; saved as `dsa_declared` in the profile;
    - **App Store Connect open in Chrome** for the few pages the API does not cover (App Privacy, medical device declaration);
    - the **budget**: Kie.ai images (default 15) and any paid plan.
-4. Record the answers (without secrets) under "Preflight" in the log, then **do not wait for the user again** until phase 9 asks for the go-ahead to submit.
+4. Record the answers (without secrets) under "Preflight" in the log, then **do not wait for the user again** until phase 10 asks for the go-ahead to submit.
 
 ## Running a phase
 
@@ -80,7 +80,7 @@ Waiting on EAS, Apple and DNS is calendar time, not work: start it as soon as th
 1. **First EAS build and submit**, following `ship` steps 1 to 4. A 15-minute build plus 10 to 45 minutes of Apple processing then run while phase 3 is built. It also settles the signing credentials, creates the App Store Connect record (which reserves the name) and records `ascAppId`.
 2. **Placeholder website**: deploy the freshly generated site to Vercel (`site` step 5) so the support, privacy and marketing URLs exist for the listing from the start.
 
-**After phase 6**, start the final build as soon as the code is frozen, then do phases 7 and 8 while it builds.
+**After phase 7**, start the final build as soon as the code is frozen, then do phases 8 and 9 while it builds.
 
 ## Phases
 
@@ -92,15 +92,15 @@ Waiting on EAS, Apple and DNS is calendar time, not work: start it as soon as th
 | 4 | Visuals | `art` | icon, splash screen, backgrounds, derived by script |
 | 5 | Onboarding | `onboarding` | Demo-First onboarding picked from 3 prototypes, motion reviewed |
 | 6 | Audit | `audit` (uses `ux-audit`) | engagement audit with no dark pattern left, `/break-ui` and `/review-animations` handled |
-| 7 | Website | `site` | site live on Vercel: home, support, privacy, terms, EN/FR |
-| 8 | Store listing | `store` | listing pushed with `asc.mjs`, framed EN/FR screenshots uploaded, `asc.mjs status` all green except the browser-only items |
-| 9 | Delivery | `ship` | final build on TestFlight and attached, then submission **on explicit go-ahead** |
-| 10 | v1.1: accounts | `auth` | end-to-end Clerk sign-in, guest-to-account merge, account deletion |
+| 7 | Optional account | `auth` | sign-in by code (email or SMS) end to end in production, guest-to-account merge, account deletion |
+| 8 | Website | `site` | site live on Vercel: home, support, privacy, terms, EN/FR |
+| 9 | Store listing | `store` | listing pushed with `asc.mjs`, framed EN/FR screenshots uploaded, `asc.mjs status` all green except the browser-only items |
+| 10 | Delivery | `ship` | final build on TestFlight and attached, then submission **on explicit go-ahead** |
 | 11 | v1.1: revenue | `monetize` | Plus offer through RevenueCat, App Store Connect products, transparent subscription |
 
 `sim` (driving the simulator without taps) and `i18n` are references the other phases consult. `ux-audit` also runs on its own, on any app or a competitor's listing. `recap` rebuilds an app's history from past sessions. `ask-mike` suggests the next step.
 
-**Release strategy**: 1.0 ships **free, in guest mode**, with no account and no paywall. Accounts and Plus come in 1.1. The 1.1 code can already exist in 1.0, switched off by flags (`isCloudEnabled`, `LEGAL.features`), as in Fastkind.
+**Release strategy**: 1.0 ships **free**, with no paywall. Everything works in guest mode, on the device; an **optional account** (passwordless, a code by email or SMS) keeps the history across devices and can be deleted in the app. It is never in front of the main gesture. Plus comes in 1.1; its code can already exist in 1.0, switched off by flags (`isPlusEnabled`, `LEGAL.features.plus`), as in Fastkind.
 
 ## Autonomy rules
 
@@ -129,11 +129,11 @@ Decide alone, using the defaults in the README and the profile, and record each 
 
 ## End
 
-When phase 9 is submitted, or blocked only by things waiting on the user, report:
+When phase 10 is submitted, or blocked only by things waiting on the user, report:
 - the TestFlight link;
 - the website link;
 - the submission status;
 - the "waiting on the user" list;
 - the **Metrics total** (active time, tokens) against the one-evening target, and the most expensive phase.
 
-Add a line to `${CLAUDE_PLUGIN_ROOT}/references/lessons.md` (or suggest it, if the plugin folder is read-only) for any phase that cost far more than the others. Then offer v1.1 (phases 10 and 11).
+Add a line to `${CLAUDE_PLUGIN_ROOT}/references/lessons.md` (or suggest it, if the plugin folder is read-only) for any phase that cost far more than the others. Then offer v1.1 (phase 11, Plus).

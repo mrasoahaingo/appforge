@@ -1,10 +1,10 @@
 ---
 name: auth
-description: appforge phase 10 (v1.1). Optional account with Clerk driven through its CLI (one-time code by email or SMS, no password), Supabase as third-party auth with RLS, guest profile merge, adding an email or phone to an account, account deletion.
+description: appforge phase 7. Optional account in 1.0 with Clerk driven through its CLI (one-time code by email or SMS, no password), Supabase as third-party auth with RLS, guest profile merge, adding an email or phone to an account, account deletion.
 disable-model-invocation: true
 ---
 
-# Phase 10: accounts (v1.1)
+# Phase 7: optional account
 
 The account is **offered as a benefit** ("Save your progress"), after the first use, and can be declined without losing anything. It never sits in front of the main gesture.
 
@@ -40,7 +40,7 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 - Triggers that force `user_id`, and "the most recent version wins" arbitration (`client_updated_at`).
 - pgTAP tests (`pnpm db:test`), then types (`pnpm db:types`). Model: `<reference_app>/supabase/`.
 - Clerk webhook (`svix`) to `apps/web` for the `profiles` mirror. It is not on the critical path: a trigger creates the profile if the webhook is late.
-- Production: `supabase link` then `supabase db push`, plus the variables on Vercel and on EAS in the `production` environment (the `production` build profile declares `"environment": "production"`). `LEGAL.features.accounts = true`, with the legal pages reread.
+- Production (it ships in 1.0): Clerk production instance (`clerk-vercel-prod`), `supabase link` then `supabase db push`, plus the variables on Vercel and on EAS in the `production` environment (the `production` build profile declares `"environment": "production"`). `LEGAL.features.accounts = true`, with the legal pages reread.
 
 ## End-to-end check
 

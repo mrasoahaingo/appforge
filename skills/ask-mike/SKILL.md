@@ -40,13 +40,13 @@ Each phase checks itself off in `docs/FORGE.md`. `/appforge:forge` runs them in 
 | 4 | `art` | the app works but still looks like a placeholder |
 | 5 | `onboarding` | first launch drops people on a blank screen, or the onboarding "goes round in circles" |
 | 6 | `audit` | the app feels done and you want to know what's actually wrong before shipping |
-| 7 | `site` | no support URL or privacy policy yet (Apple requires both) |
-| 8 | `store` | the app is ready, the App Store listing isn't |
-| 9 | `ship` | you need a TestFlight build, or you're ready to submit |
-| 10 | `auth` | 1.0 is out, and users ask to keep their data across devices |
-| 11 | `monetize` | accounts work, and it's time for the paid offer |
+| 7 | `auth` | the app works on the device; the history should survive a new phone (optional account by code) |
+| 8 | `site` | no support URL or privacy policy yet (Apple requires both) |
+| 9 | `store` | the app is ready, the App Store listing isn't |
+| 10 | `ship` | you need a TestFlight build, or you're ready to submit |
+| 11 | `monetize` | 1.0 is out, and it's time for the paid offer |
 
-**Release strategy, the most common question**: 1.0 ships free, in guest mode. If the user wants accounts or a paywall before the first submission, say what it costs (more to build, more for Apple to review) and suggest pushing them to 1.1.
+**Release strategy, the most common question**: 1.0 ships free, guest mode first, with an optional account by code (as Fastkind did). If the user wants a paywall before the first submission, say what it costs (more to build, more for Apple to review) and suggest pushing it to 1.1. If they want to skip the account to submit sooner, that works too: drop phase 7 and keep `isCloudEnabled` off.
 
 ## On-ramps
 

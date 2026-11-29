@@ -18,7 +18,7 @@ Numbered, each with its reason. Cover at least:
 2. **What does not exist in the model** (e.g. no notion of failure).
 3. **Something earned from the first interaction** ("Day 1" on the first tap, no zero-value screen).
 4. **A forgiving streak** (Repair Streak) or its equivalent.
-5. **Offline and account-free**: the device is the source of truth; a guest profile is merged into the account later.
+5. **Offline, account optional**: the device is the source of truth; the guest profile is merged into the account if the user creates one.
 6. **Rules live in one place**: `packages/core`, tested.
 7. What requires a native build (widget, Live Activity).
 
@@ -32,7 +32,7 @@ appforge's default stack (see the README); note only the departures.
 
 ## 4. Data
 
-Core types; and, if 1.1 is planned, Supabase tables, RLS, triggers (user keys = Clerk ID, `text`).
+Core types; Supabase tables, RLS, triggers for the optional account (user keys = Clerk ID, `text`).
 
 ## 5. Screens and states
 
@@ -54,8 +54,8 @@ A theme in one phrase (e.g. "from dusk to dawn"), palette, typeface, what the ic
 
 | Version | Content | Release |
 |---|---|---|
-| 1.0 | free, guest mode, no account, no paywall | submitted at the end of phase 9 |
-| 1.1 | accounts (Clerk), sync, <Name> Plus (RevenueCat) | after 1.0 |
+| 1.0 | free, guest mode, optional account by code (Clerk), sync, no paywall | submitted at the end of phase 10 |
+| 1.1 | <Name> Plus (RevenueCat) | after 1.0 |
 
 ## 10. Business model: <Name> Plus
 

@@ -45,7 +45,7 @@ The name and positioning are decided **here, before the first line of code**. Fa
 
 4. **`docs/PLAN.md`**, from `${CLAUDE_PLUGIN_ROOT}/references/plan-template.md`. The reference app's plan (`<reference_app>/docs/PLAN.md`), if any, sets the expected depth and tone.
    - It holds the structural decisions, the deliberate departures from the guidelines, and the data model.
-   - It splits the scope: **free 1.0 in guest mode**, then 1.1 with accounts and Plus.
+   - It splits the scope: **free 1.0** (guest mode, optional account by code), then 1.1 with Plus.
    - It sketches the business model (Plus section) and lists "what depends on you".
 
 5. **The repo.** Create `<projects>/<slug>`, run `git init`, and add `docs/PLAN.md` and `docs/FORGE.md` (template: `references/forge-journal.md`) with:

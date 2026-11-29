@@ -1,10 +1,10 @@
 ---
 name: ship
-description: appforge phase 9. Production iOS builds with EAS (an early one right after the skeleton, the final one after the audit), TestFlight, then attachment and submission for Apple review through the App Store Connect API, on the user's explicit go-ahead.
+description: appforge phase 10. Production iOS builds with EAS (an early one right after the skeleton, the final one after the audit), TestFlight, then attachment and submission for Apple review through the App Store Connect API, on the user's explicit go-ahead.
 disable-model-invocation: true
 ---
 
-# Phase 9: delivery
+# Phase 10: delivery
 
 Load `expo:eas-app-stores` for up-to-date EAS details. `ASC=${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs`, `B=<bundle id>`.
 
@@ -45,10 +45,10 @@ From the profile (`~/.config/appforge/profile.md`):
    - The first time, run it in the pseudo-terminal: it creates the App Store Connect record, which reserves the name, and the internal "Team (Expo)" group.
    - Then put `ascAppId` and `appleTeamId` in `eas.json`: later uploads run non-interactively.
    - Status: `eas submit:status -p ios --profile production --json --non-interactive`. Apple's processing takes 10 to 45 minutes.
-5. **Variables**: the `production` profile declares `"environment": "production"`, so the build reads the `EXPO_PUBLIC_*` variables of that EAS environment. With none there, the build runs in guest mode. If the app has accounts, check they are set before the final build (`eas env:list production`). `apps/mobile/ios/` stays ignored by git: EAS regenerates the native project.
+5. **Variables**: the `production` profile declares `"environment": "production"`, so the build reads the `EXPO_PUBLIC_*` variables of that EAS environment. With none there, the build runs in guest mode only and the account is hidden: check the Clerk and Supabase production variables before the final build (`eas env:list production`). `apps/mobile/ios/` stays ignored by git: EAS regenerates the native project.
 6. **Attach the final build** once Apple has processed it: `node $ASC build $B`, which picks the latest valid build of the version, or `--build <n>`. Then `node $ASC status $B` must be all ✔.
 7. **Ask the user to test** the TestFlight build on their iPhone (5 minutes): the main flow, the app in the background (Live Activity), the widget, then the phone set to English.
-8. **Submission**: only once `status` is all ✔, the browser-only items of phase 8 are done, **and** the user has said to submit:
+8. **Submission**: only once `status` is all ✔, the browser-only items of phase 9 are done, **and** the user has said to submit:
 
    ```bash
    node $ASC submit $B --yes
