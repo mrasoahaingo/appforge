@@ -194,6 +194,10 @@ async function status(bundleId) {
   mark(true, `release type: ${v.attributes.releaseType}`);
   const build = await get(`/v1/appStoreVersions/${v.id}/build`).catch(() => ({}));
   mark(build.data, `build: ${build.data ? build.data.attributes.version : 'none attached'}`);
+  if (build.data) {
+    const enc = build.data.attributes.usesNonExemptEncryption;
+    mark(enc !== null && enc !== undefined, `export compliance: ${enc === null || enc === undefined ? 'missing (set ITSAppUsesNonExemptEncryption in app.json, or answer in App Store Connect)' : enc ? 'uses non-exempt encryption' : 'no non-exempt encryption'}`);
+  }
   const locs = await get(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
   const info = await editableAppInfo(app);
   const infoLocs = await get(`/v1/appInfos/${info.id}/appInfoLocalizations`);
@@ -406,8 +410,9 @@ async function attachBuild(bundleId) {
   if (opt('build')) q.push(`filter[version]=${opt('build')}`);
   const b = (await get(`/v1/builds?${q.join('&')}`)).data[0];
   if (!b) fail(`No processed build for version ${v.attributes.versionString}${opt('build') ? ' build ' + opt('build') : ''} yet.`);
-  await step(`attach build ${b.attributes.version} to ${v.attributes.versionString}`, () =>
-    api('PATCH', `/v1/appStoreVersions/${v.id}/relationships/build`, { data: { type: 'builds', id: b.id } }));
+  await step(`attach build ${b.attributes.version} to ${v.attributes.versionString}`, async () => {
+    await api('PATCH', `/v1/appStoreVersions/${v.id}/relationships/build`, { data: { type: 'builds', id: b.id } });
+  });
 }
 
 async function submit(bundleId) {
