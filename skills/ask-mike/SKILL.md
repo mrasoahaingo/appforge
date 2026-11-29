@@ -52,13 +52,15 @@ Each phase checks itself off in `docs/FORGE.md`. `/appforge:forge` runs them in 
 
 Situations that don't start at phase 1, then join the main flow.
 
+- **No idea yet, or a theme without an angle** → `scout idea <theme>` (or `scout chart` to see what is climbing), then `forge` with the recommended idea as the pitch.
 - **Only a vague idea** → `/grilling` to sharpen it, then `forge` with the result as the pitch.
 - **An existing app appforge didn't build** → `ux-audit` on it first. To bring it into the flow: `forge resume <folder>`, which creates the log and checks off the phases already covered.
-- **A competitor to study or beat** → `ux-audit` on its App Store listing, then `pitch` with the findings.
+- **A competitor to study or beat** → `scout rival <app>` for its numbers, keywords, ads and paywall, `ux-audit` on its listing for its product, then `pitch` with the findings.
 - **Coming back after a break** → `recap` to rebuild what happened, then the first unchecked phase.
 
 ## Standalone and references
 
+- `scout`: market study before the pitch, from live App Store data (needs the `appstoretracker` MCP server). Read-only.
 - `ux-audit`: score any app (code, screenshots or App Store listing) against the six-step engagement framework, with dark patterns flagged. Read-only.
 - `recap`: an app's history, rebuilt from past sessions and git.
 - `sim`: when the problem is seeing a screen (the simulator, Metro ports, screenshots, Expo Go on a phone).
@@ -68,6 +70,9 @@ Situations that don't start at phase 1, then join the main flow.
 
 | You say | Suggest |
 |---|---|
+| "I want to make an app but don't know what" | `scout chart`, then `scout idea <theme>` on what catches your eye |
+| "Is there money in <category>?" / "Who leads <category>?" | `scout idea <category>` |
+| "How does <app> make money / get users?" | `scout rival <app>` |
 | "I have an idea for an app" | `forge <pitch>`, or `/grilling` first if the idea fits in less than a sentence |
 | "Where was I?" | read `docs/FORGE.md`, then the first unchecked phase; `recap` if there is no log |
 | "Is my app any good?" | `ux-audit` |

@@ -21,6 +21,7 @@ The name and positioning are decided **here, before the first line of code**. Fa
      --countries us fr --top 13 --out docs/research
    ```
 
+   - If `docs/research/scout-*.md` exists, start from its app list and complaint families instead of rediscovering them. If the `appstoretracker` MCP server is connected, `get_similar_apps` on the leader completes the competitor list (see `scout`).
    - The script searches the category's apps, ranks them by rating count, fetches up to 500 recent reviews per app and country, and keeps the 1 and 2 star ones in `docs/research/negative.json`.
    - Read those reviews, then group the complaints into 4 to 8 families, each with its share and a quoted example. In Fastkind:
      - paywall forced before the timer: 42%;

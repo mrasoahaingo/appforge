@@ -1,7 +1,7 @@
 {
   "name": "appforge",
   "version": "0.1.0",
-  "description": "From pitch to App Store: builds a mobile mini app (Expo + Next.js) autonomously, following the method proven on Fastkind. One conductor (forge), a router (ask-mike) and one command per phase: pitch, scaffold, build, art, onboarding, audit, ux-audit, sim, i18n, auth, monetize, site, store, ship, recap.",
+  "description": "From pitch to App Store: builds a mobile mini app (Expo + Next.js) autonomously, following the method proven on Fastkind. One conductor (forge), a router (ask-mike) and one command per phase: scout, pitch, scaffold, build, art, onboarding, audit, ux-audit, sim, i18n, auth, monetize, site, store, ship, recap.",
   "author": {
     "name": "mrasoahaingo",
     "url": "https://github.com/mrasoahaingo"
