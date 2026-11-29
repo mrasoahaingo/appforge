@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "appforge",
+  "owner": {
+    "name": "mrasoahaingo"
+  },
+  "metadata": {
+    "description": "Marketplace for the appforge plugin: mobile mini apps from pitch to App Store."
+  },
+  "plugins": [
+    {
+      "name": "appforge",
+      "source": "./",
+      "description": "From pitch to App Store: a mobile mini app built autonomously, following the Fastkind method.",
+      "category": "development"
+    }
+  ]
+}

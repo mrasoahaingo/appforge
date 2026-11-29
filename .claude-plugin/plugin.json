@@ -1,0 +1,22 @@
+{
+  "name": "appforge",
+  "version": "0.1.0",
+  "description": "From pitch to App Store: builds a mobile mini app (Expo + Next.js) autonomously, following the method proven on Fastkind. One conductor (forge) and one command per phase: pitch, scaffold, build, art, onboarding, audit, sim, i18n, auth, monetize, site, store, ship, recap.",
+  "author": {
+    "name": "mrasoahaingo",
+    "url": "https://github.com/mrasoahaingo"
+  },
+  "license": "MIT",
+  "keywords": [
+    "expo",
+    "mobile",
+    "app-store",
+    "testflight",
+    "mini-app",
+    "nextjs",
+    "revenuecat",
+    "clerk"
+  ],
+  "homepage": "https://github.com/mrasoahaingo/appforge",
+  "repository": "https://github.com/mrasoahaingo/appforge"
+}
