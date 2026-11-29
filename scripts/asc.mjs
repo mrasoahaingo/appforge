@@ -258,7 +258,9 @@ async function push(bundleId) {
     await step(`${locale} name, subtitle, privacy URL`, async () => {
       const attrs = Object.fromEntries(Object.entries({ name: t.title, subtitle: t.subtitle,
         privacyPolicyUrl: t.privacyPolicyUrl, privacyChoicesUrl: t.privacyChoicesUrl }).filter(([, val]) => val));
-      const existing = infoLocs.find((l) => l.attributes.locale === locale);
+      // Re-read: creating a version localization makes Apple create the matching app info localization.
+      const fresh = DRY ? infoLocs : (await get(`/v1/appInfos/${info.id}/appInfoLocalizations`)).data;
+      const existing = fresh.find((l) => l.attributes.locale === locale);
       if (existing) await api('PATCH', `/v1/appInfoLocalizations/${existing.id}`, { data: { type: 'appInfoLocalizations', id: existing.id, attributes: attrs } });
       else await api('POST', '/v1/appInfoLocalizations', { data: { type: 'appInfoLocalizations', attributes: { locale, ...attrs },
         relationships: { appInfo: { data: { type: 'appInfos', id: info.id } } } } });
