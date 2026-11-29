@@ -22,6 +22,8 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | Simulators deleted mid-day (not by Claude) | no screenshots possible | recreate a dedicated `<slug>-check` simulator, never touch the others |
 | All the work stayed out of git until day 3 | no rollback point | a local commit at the end of each phase |
 | Test Store prices (3.99 / 53.99) differed from the plan's (4.99 / 69.99) | an inconsistency to fix before 1.1 | the plan's prices are the reference; align the products on them |
+| Translating Ebbkind (ex-BreatheFlow), an agent replaced the widget's literal default props with a call to `emptyWidgetContent()` | EAS build failed at "Build ExpoWidgets Bundle" (`is not a function`), 15 minutes lost | widget default props stay a literal inside the widget file; `i18n` says so, and a widget change is checked with a local native build before EAS |
+| Creating a French version localization made Apple create the French app info localization by itself | `asc.mjs push` failed with a duplicate on its first real run | fixed in `asc.mjs`: it re-reads before writing |
 | 1.0 shipped free in guest mode, Plus pushed to 1.1 | — | the right strategy: submit fast, with no account or paywall to get approved |
 
 ## What worked, to do again
