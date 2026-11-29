@@ -78,7 +78,7 @@ Waiting on EAS, Apple and DNS is calendar time, not work: start it as soon as th
 
 **Right after phase 2**, in the background (`hc run --bg` in herdr, otherwise a background shell task), with one subagent per item if needed:
 1. **First EAS build and submit**, following `ship` steps 1 to 4. A 15-minute build plus 10 to 45 minutes of Apple processing then run while phase 3 is built. It also settles the signing credentials, creates the App Store Connect record (which reserves the name) and records `ascAppId`.
-2. **Placeholder website**: deploy the starter's site to Vercel (`site` step 5) so the support, privacy and marketing URLs exist for the listing from the start.
+2. **Placeholder website**: deploy the freshly generated site to Vercel (`site` step 5) so the support, privacy and marketing URLs exist for the listing from the start.
 
 **After phase 6**, start the final build as soon as the code is frozen, then do phases 7 and 8 while it builds.
 
@@ -87,7 +87,7 @@ Waiting on EAS, Apple and DNS is calendar time, not work: start it as soon as th
 | # | Phase | Skill | Deliverable, done when |
 |---|---|---|---|
 | 1 | Framing | `pitch` | complete `docs/PLAN.md`, name free on the App Store in the target countries |
-| 2 | Skeleton | `scaffold` (+ `i18n`) | app generated from the starter, boots on the simulator in English and French, `pnpm check` green, first commit; early build and site started |
+| 2 | Skeleton | `scaffold` (+ `i18n`) | app generated (inits + overlay), boots on the simulator in English and French, `pnpm check` green, first commit; early build and site started |
 | 3 | Build | `build` | every fixture state seen on screen, in both languages |
 | 4 | Visuals | `art` | icon, splash screen, backgrounds, derived by script |
 | 5 | Onboarding | `onboarding` | Demo-First onboarding picked from 3 prototypes, motion reviewed |
