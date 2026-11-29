@@ -184,10 +184,11 @@ async function check() {
 async function status(bundleId) {
   const app = await findApp(bundleId);
   console.log(`${app.attributes.name} (${bundleId}, ${app.id})`);
-  const v = await editableVersion(app);
   const all = await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=3`);
   for (const x of all.data) console.log(`  version ${x.attributes.versionString}: ${vstate(x)}`);
-  if (!v) return warn('no editable version (already submitted or live)');
+  const v = (await editableVersion(app)) ?? all.data[0];
+  if (!v) return warn('no version yet');
+  if (!EDITABLE.includes(vstate(v))) console.log(`  (version ${v.attributes.versionString} is not editable: read-only view)`);
   const mark = (c, label) => console.log(`${c ? '✔' : '✘'} ${label}`);
   mark(v.attributes.copyright, `copyright: ${v.attributes.copyright ?? '—'}`);
   mark(true, `release type: ${v.attributes.releaseType}`);

@@ -116,7 +116,7 @@ Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appf
 
 - iOS first: Android has not been done end to end yet.
 - The plugin has been used for one app. It will change with each new app.
-- `asc.mjs` follows Apple's API documentation but has not yet run against a real App Store Connect account; run `push --dry-run` and `status` first.
+- `asc.mjs`: authentication, `status` and the read side of `push` have run against a real App Store Connect account; writes (push, screenshots, build, submit) have only been exercised as a dry run so far. Run `push --dry-run` and `status` first.
 - A generated app has been installed, checked, bundled and built (Expo SDK 58, Next.js 16.4 at the time), but not yet run on a simulator through a native build.
 - The legal notice approach described (publisher with no address for a free app) reflects French law as understood for this project: it is not legal advice.
 
