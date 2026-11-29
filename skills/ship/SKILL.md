@@ -45,7 +45,7 @@ From the profile (`~/.config/appforge/profile.md`):
    - The first time, run it in the pseudo-terminal: it creates the App Store Connect record, which reserves the name, and the internal "Team (Expo)" group.
    - Then put `ascAppId` and `appleTeamId` in `eas.json`: later uploads run non-interactively.
    - Status: `eas submit:status -p ios --profile production --json --non-interactive`. Apple's processing takes 10 to 45 minutes.
-5. **Variables**: with no production `EXPO_PUBLIC_*` variables on EAS, the build runs in guest mode, which is intended for 1.0. `apps/mobile/ios/` stays ignored by git: EAS regenerates the native project.
+5. **Variables**: the `production` profile declares `"environment": "production"`, so the build reads the `EXPO_PUBLIC_*` variables of that EAS environment. With none there, the build runs in guest mode. If the app has accounts, check they are set before the final build (`eas env:list production`). `apps/mobile/ios/` stays ignored by git: EAS regenerates the native project.
 6. **Attach the final build** once Apple has processed it: `node $ASC build $B`, which picks the latest valid build of the version, or `--build <n>`. Then `node $ASC status $B` must be all ✔.
 7. **Ask the user to test** the TestFlight build on their iPhone (5 minutes): the main flow, the app in the background (Live Activity), the widget, then the phone set to English.
 8. **Submission**: only once `status` is all ✔, the browser-only items of phase 8 are done, **and** the user has said to submit:

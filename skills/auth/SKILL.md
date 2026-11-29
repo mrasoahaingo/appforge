@@ -1,6 +1,6 @@
 ---
 name: auth
-description: appforge phase 10 (v1.1). Optional account with Clerk driven through its CLI (email link, SMS code), Supabase as third-party auth with RLS, guest profile merge, adding an email or phone to an account, account deletion.
+description: appforge phase 10 (v1.1). Optional account with Clerk driven through its CLI (one-time code by email or SMS, no password), Supabase as third-party auth with RLS, guest profile merge, adding an email or phone to an account, account deletion.
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 
 1. `clerk apps create`, then record the app ID and the dev instance domain in the log.
 2. `clerk config pull`, then `config patch --dry-run`, then `--yes`, to get:
-   - email link;
+   - email with a one-time code (not the email link);
    - phone number with SMS code as an identifier;
    - no password;
    - neither email nor phone required, because an account created by SMS has no email;
@@ -29,8 +29,8 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 ## In the app
 
 - **Local guest profile** merged into the account on first sign-in. Clerk has no anonymous session.
-- **Email link**: it opens in the browser on `https://<site>/auth/verified`, and the app, which is waiting, signs in by itself. This needs the deployed website (`EXPO_PUBLIC_WEB_URL`).
-- **SMS code**: a two-step screen, resend after a delay, "Change number", a clear message when the code is wrong.
+- **One code flow for both channels**: a single two-step screen (email or phone, then the 6-digit code), resend after a delay, "Change email/number", a clear message when the code is wrong. Fastkind first used an email link, which depended on the deployed website; the code flow removed that dependency and halved the sign-in code.
+- Adding an email or phone to the account (below) is verified by code too.
 - **Add an email or phone** to the existing account from the account card, so the same person does not end up with two accounts. A later Google sign-in finds the account through the **verified** email.
 - **Delete my account**, mandatory for the App Store. Two taps, with a text that says what gets erased. The Clerk account is deleted, notifications unregistered, and the subscriber deleted at RevenueCat if Plus exists.
 
@@ -40,7 +40,7 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 - Triggers that force `user_id`, and "the most recent version wins" arbitration (`client_updated_at`).
 - pgTAP tests (`pnpm db:test`), then types (`pnpm db:types`). Model: `<reference_app>/supabase/`.
 - Clerk webhook (`svix`) to `apps/web` for the `profiles` mirror. It is not on the critical path: a trigger creates the profile if the webhook is late.
-- Production: `supabase link` then `supabase db push`, plus the variables on Vercel and EAS. `LEGAL.features.accounts = true`, with the legal pages reread.
+- Production: `supabase link` then `supabase db push`, plus the variables on Vercel and on EAS in the `production` environment (the `production` build profile declares `"environment": "production"`). `LEGAL.features.accounts = true`, with the legal pages reread.
 
 ## End-to-end check
 

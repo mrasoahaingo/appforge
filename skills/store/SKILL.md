@@ -15,7 +15,15 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
    - **Every feature mentioned exists in the build being sent.** No mention of what is coming (Plus, accounts), no medical or weight-loss promise.
    - Use the complaints from the study (phase 1) as selling points: no account, no questionnaire, no paywall in front of the main gesture.
    - `apple.categories`, `apple.copyright` ("<year> <Name>").
-   - `apple.review.notes`, in English: no account needed, everything stays on the device. The contact itself comes from `~/.config/appforge/asc.json`, never from the repo.
+   - `apple.review.notes`, in English, numbered sections (model: Fastkind's `store.config.json`):
+     1. a screen recording on a physical iPhone, from launch: the main flow and, if the app has accounts, account creation with the code then account deletion. **Attach the video to the reply in App Review**, and write so in the notes rather than a link;
+     2. purpose and audience;
+     3. access: no login required; if accounts exist, where to create one, that sign-in is by code to any address (no demo account needed), and where to delete it;
+     4. external services and what each stores (no analytics, ads or tracking if true);
+     5. regions and languages (SMS countries if any);
+     6. regulation: no medical or weight-loss claims, no third-party protected material.
+
+     The contact itself comes from `~/.config/appforge/asc.json`, never from the repo.
    - `apple.advisory`: the age rating answers, using App Store Connect's `ageRatingDeclaration` attribute names, all `NONE` / `false` for a typical health or utility app. If Apple rejects an attribute name, `asc.mjs` prints the error; fix the name and push again.
 
 2. **`store/asc.json`**, for what `eas metadata` has no field for:

@@ -42,7 +42,7 @@ Not enabled in the starter: `expo-widgets` and `@expo/ui` are not installed, not
 - **Lazy import**: `expo-widgets` does not exist in Expo Go nor outside iOS. Never import it from a module loaded at startup: load `@/widgets/...` with `await import()` from a service, behind a platform and Expo Go check.
 - **Live Activity only shows what stays true for hours**: it does not update by itself. Show dates and fixed times (`Text` with `dateStyle="timer"`, `ProgressView` with `timerInterval`), never "tomorrow" or a state that changes on its own.
 - **Restart: start the new activity before ending the old one**: iOS sometimes refuses a start right after the app comes back ("Target is not foreground"); the old one then stays, updated. iOS also ends an activity after 8 hours: restart it when the app comes back to the foreground.
-- A `ProgressView` with `timerInterval` writes the time by itself; `labelsHidden()` removes it in linear style, not circular. A `font` or `foregroundStyle` modifier on that `ProgressView` empties the whole island.
+- A `ProgressView` with `timerInterval` writes the time by itself; `labelsHidden()` removes it in linear style, not circular. So **no circular `ProgressView` in the island**: a black disc laid over it to hide the text let the digits spill out on a real device. The collapsed island and the minimal view show a fixed SF Symbol and the timer. A `font` or `foregroundStyle` modifier on that `ProgressView` empties the whole island.
 - Simulator screenshots don't always capture the Dynamic Island: check with `xcrun simctl spawn <udid> log show --last 1m --predicate 'subsystem == "com.apple.activitykit"'`.
 
 ## Snippets
