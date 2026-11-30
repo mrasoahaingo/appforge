@@ -35,11 +35,21 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
 
 5. **Vercel**, through the CLI, with the `<vercel_scope>` team from the profile:
 
+   **From the repo root, not from `apps/web`.** The website depends on `packages/core` through `workspace:*`: uploaded alone, `apps/web` fails at install. The project builds the whole monorepo with `apps/web` as its Root Directory.
+
    ```bash
-   vercel link --yes --project <slug> --scope <vercel_scope>   # project root: apps/web
-   vercel deploy --prod --yes --scope <vercel_scope>
+   # at the repo root
+   vercel link --yes --project <slug> --scope <vercel_scope>
+   # once per project: Root Directory apps/web, pnpm install (the CLI has no flag for these)
+   TEAM=$(python3 -c 'import json;print(json.load(open(".vercel/project.json"))["orgId"])')
+   vercel api "/v9/projects/<slug>?teamId=$TEAM" -X PATCH \
+     -f rootDirectory=apps/web -f "installCommand=pnpm install --frozen-lockfile" -f framework=nextjs
+   vercel api "/v9/projects/<slug>?teamId=$TEAM" | grep -E '"(rootDirectory|installCommand)"'   # check
+   vercel deploy --prod --yes --scope <vercel_scope>            # still from the repo root
    vercel inspect <url> --logs --scope <vercel_scope>           # if it fails
    ```
+
+   `.vercel/` stays git-ignored. Run the deploy in the background or with a long timeout: a foreground shell call is cut at 10 minutes.
 
    The Hobby plan allows only one cron per day: no cron in `vercel.json` for 1.0.
 
