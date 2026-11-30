@@ -44,7 +44,8 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
    TEAM=$(python3 -c 'import json;print(json.load(open(".vercel/project.json"))["orgId"])')
    vercel api "/v9/projects/<slug>?teamId=$TEAM" -X PATCH \
      -f rootDirectory=apps/web -f "installCommand=pnpm install --frozen-lockfile" -f framework=nextjs < /dev/null
-   vercel api "/v9/projects/<slug>?teamId=$TEAM" < /dev/null | grep -E '"(rootDirectory|installCommand)"'   # check
+   vercel api "/v9/projects/<slug>?teamId=$TEAM" < /dev/null \
+     | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["rootDirectory"],"|",d["installCommand"])'   # check
    vercel deploy --prod --yes --scope <vercel_scope>            # still from the repo root
    vercel inspect <url> --logs --scope <vercel_scope>           # if it fails
    ```
