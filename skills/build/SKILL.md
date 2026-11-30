@@ -58,6 +58,11 @@ Fastkind's order (its "3-day execution plan"): the offline core first, then what
    - **Press and hold that opens a sheet**: use a native long press (Gesture Handler `useLongPressGesture`), not `Pressable`'s `onLongPress`. With the responder, the sheet opens over a touch React Native still holds, and its first tap is ignored ("OK needs two taps"). Two buttons swapped at the same place in the tree get their own `key`.
    - **Screen Time** (FamilyControls, ManagedSettings, DeviceActivity): block from the app only, never again from the monitor's `intervalDidStart` (iOS wakes it seconds late: after an "end" it blocks again and nothing lifts it); on every catch-up (launch, foreground, every minute), lift any shield left on when no session runs. Test lock → end at once → open a picked app on a real iPhone: the simulator refuses Family Controls.
 
+10. **A real iPhone, now, when the core needs one** (Screen Time, Bluetooth, background audio, HealthKit: the `pitch` 24-hour check lists it). The simulator cannot run it, and on Grassling every such bug was found only after TestFlight, a build each.
+   - A Release build signed for development on the user's iPhone: `xcodebuild -workspace … -configuration Release -destination id=<device> -allowProvisioningUpdates build`, then `xcrun devicectl device install app --device <device> …` (the user's Apple account added in Xcode; see `lessons.md`).
+   - A 5-minute checklist for the user, one line per step and what must happen (Screen Time: first tap → Apple's sheet → picker → the lock shows at once; open a picked app → shield; "Unlock 15 min"; end the session at once → the app opens; leave a short session to end with the app closed). Ask for a screen recording when something looks off: read it frame by frame (`ffmpeg -vf fps=1`).
+   - Fix, reinstall, recheck before moving to phase 4. Record the outcome in the log.
+
 ## Parallelism
 
 In Fastkind, two forks worked while the main thread did the mobile app: "Supabase database + core tests" and "Next.js website".
@@ -67,5 +72,6 @@ Split the same way when the scope allows, with non-overlapping write scopes spel
 ## Done when
 
 - Every fixture has been captured and looked at in English and in French, at least once on a small screen (iPhone SE) or with very large text.
+- When the core needs a real iPhone: its checklist passed on the user's iPhone (step 10).
 - `pnpm check` green.
 - Commit done.

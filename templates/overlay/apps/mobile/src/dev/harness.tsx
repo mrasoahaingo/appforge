@@ -2,6 +2,7 @@ import { useGlobalSearchParams, useRouter, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { LogBox } from 'react-native';
 
+import { appNow, setClockOffset } from '@/hooks/use-now';
 import { onJournalReady, useJournal } from '@/store/journal';
 
 import { FIXTURES, buildFixture, type FixtureId } from './fixtures';
@@ -10,6 +11,7 @@ import { FIXTURES, buildFixture, type FixtureId } from './fixtures';
  * Test tooling, development only, driven by the URL:
  *
  *   __APP_SLUG__://?data=worst      loads a data set (see `fixtures.ts`)
+ *   __APP_SLUG__://?data=worst&at=14:00   the same, shown at 2 pm today (store captures)
  *   __APP_SLUG__://?data=real       back to the real data
  *   __APP_SLUG__://?do=checkin      taps the main button
  *   __APP_SLUG__://?do=undo         undoes today's check-in
@@ -32,20 +34,29 @@ if (process.env.EXPO_PUBLIC_DEV_SCREENSHOTS === '1') LogBox.ignoreAllLogs(true);
 type Real = Pick<ReturnType<typeof useJournal.getState>, 'days'>;
 
 let real: Real | null = null;
-let current: FixtureId = 'real';
+let currentKey = 'real@';
 const persistReal = useJournal.persist.getOptions().partialize;
 
 function isFixtureId(value: unknown): value is FixtureId {
   return FIXTURES.some((fixture) => fixture.id === value);
 }
 
-function applyFixture(id: FixtureId) {
+/** Today at `HH:MM`, local time. */
+function atToday(at: string): Date {
+  const [hours, minutes] = at.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours || 0, minutes || 0, 0, 0);
+  return date;
+}
+
+function applyFixture(id: FixtureId, at?: string) {
   if (id === 'real') {
     if (real === null) return;
     useJournal.setState(real);
     useJournal.persist.setOptions({ partialize: persistReal });
     real = null;
-    current = 'real';
+    currentKey = 'real@';
+    setClockOffset(0);
     return;
   }
 
@@ -60,18 +71,21 @@ function applyFixture(id: FixtureId) {
       }),
     });
   }
-  useJournal.setState(buildFixture(id, new Date()));
-  current = id;
+  // `at`: the data set is built and shown at that time of today, whatever the real hour.
+  const base = at ? atToday(at) : new Date();
+  setClockOffset(base.getTime() - Date.now());
+  useJournal.setState(buildFixture(id, base));
+  currentKey = `${id}@${at ?? ''}`;
 }
 
 function run(action: string) {
   const journal = useJournal.getState();
-  if (action === 'checkin') journal.checkIn(new Date());
-  if (action === 'undo') journal.undo(new Date());
+  if (action === 'checkin') journal.checkIn(appNow());
+  if (action === 'undo') journal.undo(appNow());
 }
 
 export function DevHarness() {
-  const params = useGlobalSearchParams<{ data?: string; do?: string }>();
+  const params = useGlobalSearchParams<{ data?: string; do?: string; at?: string }>();
   const router = useRouter();
 
   useEffect(() => {
@@ -106,8 +120,8 @@ export function DevHarness() {
 
   useEffect(() => {
     const { data } = params;
-    if (!isFixtureId(data) || data === current) return;
-    return onJournalReady(() => applyFixture(data));
+    if (!isFixtureId(data) || `${data}@${params.at ?? ''}` === currentKey) return;
+    return onJournalReady(() => applyFixture(data, params.at));
   }, [params]);
 
   useEffect(() => {

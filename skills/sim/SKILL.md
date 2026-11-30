@@ -75,3 +75,9 @@ Metro, the command server and Supabase are long-running processes.
 - Expo Go: `pnpm exec expo start --go --port <n>`, then give the address `exp://<local ip>:<n>`, to enter in Expo Go on the same Wi-Fi.
 - Not available in Expo Go: widget, Live Activity, native RevenueCat, embedded font. For the font, load it at runtime in Expo Go only (`src/dev/expo-go-fonts.ts`).
 - Link to an empty fixture: `exp://<ip>:<n>/--/?data=empty`.
+
+## Store captures and fixed times
+
+- `?data=<fixture>&at=HH:MM` shows a data set at that time of today (the app clock is shifted, `setClockOffset`).
+- Every store capture at once: `node ${CLAUDE_PLUGIN_ROOT}/scripts/store-capture.mjs --app apps/mobile` (`store` step 3).
+- Taps on the simulator: AXe 1.8 fails with "HID broker socket path is too long" (its socket sits in the macOS per-user temp folder and the path passes 104 characters); use the command file instead, or AXe 2.x once installed.

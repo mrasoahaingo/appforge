@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
 import { haptic } from '@/hooks/use-haptics';
-import { useNow } from '@/hooks/use-now';
+import { appNow, useNow } from '@/hooks/use-now';
 import { useJournal } from '@/store/journal';
 import { colors, fontScale, fonts } from '@/theme';
 
@@ -21,9 +21,10 @@ import { strings } from './strings';
 export function HomeScreen() {
   const s = pick(strings);
   const insets = useSafeAreaInsets();
-  const now = useNow();
 
   const days = useJournal((state) => state.days);
+  // Read the clock again when the data changes: a tap's entry is never newer than the screen's `now`.
+  const now = useNow(60_000, days);
   const checkIn = useJournal((state) => state.checkIn);
   const undo = useJournal((state) => state.undo);
 
@@ -33,11 +34,11 @@ export function HomeScreen() {
 
   const handlePress = () => {
     if (doneToday) {
-      undo(new Date());
+      undo(appNow());
       haptic('light');
       return;
     }
-    checkIn(new Date());
+    checkIn(appNow());
     haptic('success');
   };
 

@@ -37,15 +37,17 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 
    Excluding mainland China avoids having to provide a local license.
 
-3. **Screenshots**, 6 per language:
-   - Take them with the harness (`sim`), one language at a time, on a 6.9" iPhone, into `store/screenshots/<locale>/NN-name.png`.
-   - Titles go in `store/captions.json`.
-   - Framing: `node store/compose.mjs`. It uses headless Chrome and outputs 1320 × 2868 into `store/framed/`.
-   - Also produce 1206 × 2622 (`sips -z 2622 1206`) into `store/framed-6.3/`: App Store Connect asked for that size on Fastkind.
+3. **Screenshots**, 6 per language, in **one command**:
+
+   ```bash
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/store-capture.mjs --app apps/mobile [--locales en-US,fr-FR] [--push]
+   ```
+
+   - The screens and the fixture of each are listed in `store/shots.json` (`"01-onboarding": "/?data=empty"`, …), shown at a fixed time (`"at": "14:00"`: the harness's `at=HH:MM`), so times on screen don't depend on when they are taken. Titles go in `store/captions.json` (same names, without `NN-`).
+   - The script starts a Metro per language with no `.env`, guest mode (`EXPO_PUBLIC_CAPTURE_GUEST=1`), LogBox hidden and the command file; sets the status bar to 9:41; relaunches the app; captures each screen into `store/screenshots/<locale>/`; cleans up; frames 1320 × 2868 (`store/framed/`) and 1206 × 2622 (`store/framed-6.3/`, which App Store Connect asked for on Fastkind) with `store/compose.mjs`, which also draws the Dynamic Island (`_config.island`). `--push` uploads them. A development build must be installed on the simulator.
+   - Rerun it after every UI change before submission: it costs minutes, not an hour.
    - Look at every final image.
-   - **The captures show the build being sent**: same mode (a guest-only 1.0 shows no account card: `EXPO_NO_DOTENV=1` is not enough when keys reach Metro another way, so set the flag off in `config.ts` for the session and `git checkout` it after), same rules (a fixture must still mean what its caption says after a rule change), same labels. Take them **after** the last UI change, and take them again whenever the UI changes before submission: check `git log` on the screens against the date of `store/screenshots`.
-   - The simulator does not always draw the Dynamic Island: draw the same black pill at the same place on every capture rather than mixing captures with and without it.
-   - Status bar: `xcrun simctl status_bar <udid> override --time 9:41 …`, then `clear` at the end.
+   - **The captures show the build being sent**: same mode (guest-only 1.0: no account card, hence `EXPO_PUBLIC_CAPTURE_GUEST`; `config.ts` keeps `&& !isCaptureGuest` once `auth` switches the account on), same rules (a fixture must still mean what its caption says after a rule change), same labels. Check `git log` on the screens against the date of `store/screenshots`.
 
 4. **Push**, after a dry run:
 

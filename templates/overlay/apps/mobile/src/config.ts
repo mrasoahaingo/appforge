@@ -14,6 +14,13 @@ export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? '').replace(/\/+$/, '
  */
 
 /** Accounts and sync. Off: no auth provider is mounted, the account offer is hidden. */
+/**
+ * Store captures of a guest-only build: `EXPO_PUBLIC_CAPTURE_GUEST=1` on Metro
+ * (set by `store-capture.mjs`) hides the account whatever keys reach the
+ * bundle. When `auth` switches the account on, keep `&& !isCaptureGuest`.
+ */
+export const isCaptureGuest: boolean = process.env.EXPO_PUBLIC_CAPTURE_GUEST === '1';
+
 export const isCloudEnabled: boolean = false;
 
 /** __APP_NAME__ Plus. Off: nothing of Plus appears, the app stays whole. */

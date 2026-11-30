@@ -21,6 +21,7 @@ Numbered, each with its reason. Cover at least:
 5. **Offline, account optional**: the device is the source of truth; the guest profile is merged into the account if the user creates one.
 6. **Rules live in one place**: `packages/core`, tested.
 7. What requires a native build (widget, Live Activity).
+8. **The reward rules, decided with the user** (`pitch` step 5): what earns and when it is credited, what stopping early does, undo, what the streak counts.
 
 ### Deliberate departures from the guidelines
 
@@ -66,3 +67,5 @@ Free forever / Plus (adds, never takes away); when the offer shows (after the Ha
 ## 12. What depends on you
 
 Accounts to create, legal information, trademark checks, domain.
+
+**24-hour check** (`pitch` step 4): managed capabilities to request at minute 0 (and their usual delay), what only a real iPhone shows, accesses to ask for now.

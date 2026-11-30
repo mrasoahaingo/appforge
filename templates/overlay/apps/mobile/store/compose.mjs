@@ -40,6 +40,12 @@ const CONFIG = {
   subtitleColor: '#B0B5C3',
   /** Glow behind the phone. */
   glow: 'rgba(159, 180, 255, 0.18)',
+  /**
+   * The simulator does not always draw the Dynamic Island: draw it on every
+   * capture, the same. Fractions of the capture, measured on an iPhone 17 Pro
+   * (1206 × 2622: x 415–790, y 42–151). `false` to leave captures as they are.
+   */
+  island: { left: 0.3441, width: 0.311, top: 0.016, height: 0.0416 },
 };
 
 /** App Store screenshot sizes, portrait. */
@@ -93,10 +99,16 @@ p { margin-top: ${px(36)}; font-size: ${px(46)}; line-height: 1.3; color: ${conf
   background: linear-gradient(160deg, #2a2d36, #0c0d11 45%, #2a2d36);
   box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 60px 160px rgba(0,0,0,0.65), 0 0 220px ${config.glow}; }
 .phone img { display: block; width: ${px(screenWidth)}; border-radius: ${px(128)}; }
+.screen { position: relative; }
+.island { position: absolute; background: #000; border-radius: 999px; }
 </style></head><body>
 <div class="bg"></div>
 <div class="copy"><h1>${caption.title}</h1><p>${escape(caption.subtitle)}</p></div>
-<div class="phone"><img src="${pathToFileURL(shot).href}"></div>
+<div class="phone"><div class="screen"><img src="${pathToFileURL(shot).href}">${
+    config.island
+      ? `<div class="island" style="left:${config.island.left * 100}%;width:${config.island.width * 100}%;top:${config.island.top * 100}%;height:${config.island.height * 100}%"></div>`
+      : ''
+  }</div></div>
 </body></html>`;
 }
 

@@ -1,0 +1,9 @@
+{
+  "shots": {
+    "01-home": "/?data=one"
+  },
+  "at": "14:00",
+  "port": 8091,
+  "remotePort": 8795,
+  "settleMs": 6000
+}
