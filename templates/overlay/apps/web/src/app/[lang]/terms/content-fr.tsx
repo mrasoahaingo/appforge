@@ -21,7 +21,7 @@ export function TermsFr() {
       </Section>
 
       <Section id="purpose" title="Ce que fait __APP_NAME__">
-        <p>__TAGLINE_FR__</p>
+        <p>{"__TAGLINE_FR__"}</p>
         <p>
           En utilisant __APP_NAME__, tu acceptes ces conditions. Si tu n’es pas d’accord, n’utilise pas l’app : tu
           peux la supprimer à tout moment.

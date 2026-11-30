@@ -22,7 +22,7 @@ export function TermsEn() {
       </Section>
 
       <Section id="purpose" title="What __APP_NAME__ does">
-        <p>__TAGLINE_EN__</p>
+        <p>{"__TAGLINE_EN__"}</p>
         <p>
           By using __APP_NAME__, you accept these terms. If you don’t agree, don’t use the app: you can delete it at
           any time.

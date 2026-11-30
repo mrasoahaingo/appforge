@@ -12,6 +12,7 @@
 
   "$remove": "Files the inits produce that the overlay replaces or that a monorepo must not keep. Missing ones are ignored.",
   "remove": [
+    "apps/mobile/.git",
     "apps/mobile/App.tsx",
     "apps/mobile/index.ts",
     "apps/mobile/LICENSE",
