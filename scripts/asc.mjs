@@ -98,9 +98,13 @@ async function api(method, path, body) {
   const text = await res.text();
   const json = text ? JSON.parse(text) : {};
   if (!res.ok) {
-    const details = (json.errors ?? []).map((e) => `${e.code}: ${e.detail ?? e.title}`).join(' | ');
+    const details = (json.errors ?? []).flatMap((e) => [
+      `${e.code}: ${e.detail ?? e.title}`,
+      ...Object.values(e.meta?.associatedErrors ?? {}).flat().map((x) => `${x.code}: ${x.detail ?? x.title}`),
+    ]).join(' | ');
     const err = new Error(`${method} ${path} → ${res.status} ${details}`);
     err.status = res.status;
+    err.codes = (json.errors ?? []).map((e) => e.code);
     throw err;
   }
   return json;
@@ -234,6 +238,13 @@ async function push(bundleId) {
     if (!Object.keys(attributes).length) return 'nothing to set';
     await api('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes } });
     return Object.keys(attributes).join(', ');
+  });
+
+  await step('content rights', async () => {
+    const value = extra.contentRights ?? 'DOES_NOT_USE_THIRD_PARTY_CONTENT';
+    if (app.attributes.contentRightsDeclaration === value) return `already ${value}`;
+    await api('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: value } } });
+    return value;
   });
 
   const locs = (await get(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)).data;
@@ -430,7 +441,8 @@ async function submit(bundleId) {
       reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.id } },
       appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } });
   } catch (e) {
-    if (e.status !== 409) throw e; // already in the submission
+    // Already in the submission is fine; ENTITY_STATE_INVALID lists what blocks review (privacy, content rights…).
+    if (e.status !== 409 || e.codes?.includes('STATE_ERROR.ENTITY_STATE_INVALID')) throw e;
   }
   const r = await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { submitted: true } } });
   ok(`submitted: ${r.data?.attributes?.state ?? 'check status'}`);
