@@ -25,6 +25,7 @@ Without a table, totals are given per day.
 import argparse
 import glob
 import json
+import subprocess
 import os
 import re
 from collections import defaultdict
@@ -42,8 +43,20 @@ def parse_local(s):
     return d if d.tzinfo else d.astimezone()
 
 
+def worktree_roots(repo):
+    """The repo and every git worktree of it: a phase run in a worktree belongs to the same app."""
+    roots = {os.path.realpath(repo)}
+    try:
+        out = subprocess.run(["git", "-C", repo, "worktree", "list", "--porcelain"],
+                             capture_output=True, text=True, check=True).stdout
+        roots |= {os.path.realpath(l[9:]) for l in out.splitlines() if l.startswith("worktree ")}
+    except Exception:
+        pass
+    return roots
+
+
 def load_events(repo, patterns):
-    repo = os.path.realpath(repo)
+    roots = worktree_roots(repo)
     events = []  # (datetime, model, usage dict or None)
     seen = set()
     files = glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True)
@@ -63,7 +76,7 @@ def load_events(repo, patterns):
             if not ts:
                 continue
             cwd = os.path.realpath(d["cwd"]) if d.get("cwd") else ""
-            inside = cwd == repo or cwd.startswith(repo + os.sep)
+            inside = any(cwd == r or cwd.startswith(r + os.sep) for r in roots)
             if not (matched or inside):
                 continue
             m = d.get("message") if isinstance(d.get("message"), dict) else {}
