@@ -90,8 +90,49 @@ if (!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/.test(bundle)) {
   fail('--bundle must be reverse-DNS with at least two segments, letters, digits or _ (e.g. com.example.myapp).');
 }
 if (!existsSync(OVERLAY)) fail(`overlay not found at ${OVERLAY}.`);
+// A previous run killed mid-install (e.g. a foreground shell timeout) leaves its pnpm running on its own,
+// and a new run in the same folder then fights it over node_modules and the lock: refuse instead.
+const leftovers = processesInside(dest);
+if (leftovers.length > 0) {
+  fail(
+    `a previous run is still working in ${dest}:\n` +
+      leftovers.map((p) => `    pid ${p.pid}  ${p.command}`).join('\n') +
+      `\n  Wait for it to end, or stop it (kill ${leftovers.map((p) => p.pid).join(' ')}), then run again.`,
+  );
+}
 if (existsSync(dest) && (!statSync(dest).isDirectory() || readdirSync(dest).length > 0)) {
   fail(`${dest} already exists and is not empty.`);
+}
+
+/** Live processes (other than this one) whose working directory is `dir` or below it. Empty if lsof is missing. */
+function processesInside(dir) {
+  let out = '';
+  try {
+    out = execFileSync('lsof', ['-a', '-d', 'cwd', '-c', 'node', '-c', 'pnpm', '-Fpn'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch (error) {
+    out = error.stdout ?? '';
+  }
+  const real = (p) => p.replace(/^\/private(?=\/)/, '');
+  const target = real(dir);
+  const found = [];
+  let pid = null;
+  for (const line of out.split('\n')) {
+    if (line.startsWith('p')) pid = Number(line.slice(1));
+    else if (line.startsWith('n') && pid && pid !== process.pid) {
+      const cwd = real(line.slice(1));
+      if (cwd === target || cwd.startsWith(target + '/')) {
+        let command = '';
+        try {
+          command = execFileSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).trim().slice(0, 120);
+        } catch {}
+        found.push({ pid, command });
+      }
+    }
+  }
+  return found;
 }
 
 function tool(command, args) {

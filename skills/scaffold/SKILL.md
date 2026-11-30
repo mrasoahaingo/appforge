@@ -25,6 +25,8 @@ Expo packages are installed with `expo install`, so their versions match the SDK
      --tagline-en "<one sentence>" --tagline-fr "<one sentence>" --email <contact email>
    ```
 
+   - **Run it in the background, never in a foreground shell call.** The install step (`pnpm install`, the `expo install` groups, then the `pnpm add` groups) can take more than 10 minutes on a cold pnpm store, and a foreground shell call is cut at 10 minutes at most: the script dies but its `pnpm` keeps running alone. In herdr: `hc run --bg --no-notify --name <slug>-gen --cwd <projects> -- node …`, then `hc wait <slug>-gen` and `hc read <slug>-gen --lines 60`. Otherwise, the Bash tool's `run_in_background`, with its output sent to a log file you read when it ends.
+   - **Never rerun into a folder where a run may still be working**, and never empty that folder to rerun. The script refuses to start while a `node` or `pnpm` process still has its working directory in the destination, and names it: wait for it, or kill it, then rerun into a **new** temporary folder.
    - The plan (`docs/PLAN.md`) and log (`docs/FORGE.md`) from phase 1 were written in `<projects>/<slug>/docs/`. If the folder already exists for that reason, generate into a temporary folder and move its content in, keeping `docs/`.
    - Without a contact email yet, omit `--email`: the legal pages show a highlighted placeholder.
    - The script announces each step (init, prune, overlay, install, git); a failure names its step. If a new Expo or Next major changed what the inits produce, fix `templates/overlay.json` (or the overlay file it points to) once, in the plugin, rather than patching the app by hand. Report it in the phase report.
