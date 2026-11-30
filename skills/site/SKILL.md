@@ -43,13 +43,13 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
    # once per project: Root Directory apps/web, pnpm install (the CLI has no flag for these)
    TEAM=$(python3 -c 'import json;print(json.load(open(".vercel/project.json"))["orgId"])')
    vercel api "/v9/projects/<slug>?teamId=$TEAM" -X PATCH \
-     -f rootDirectory=apps/web -f "installCommand=pnpm install --frozen-lockfile" -f framework=nextjs
-   vercel api "/v9/projects/<slug>?teamId=$TEAM" | grep -E '"(rootDirectory|installCommand)"'   # check
+     -f rootDirectory=apps/web -f "installCommand=pnpm install --frozen-lockfile" -f framework=nextjs < /dev/null
+   vercel api "/v9/projects/<slug>?teamId=$TEAM" < /dev/null | grep -E '"(rootDirectory|installCommand)"'   # check
    vercel deploy --prod --yes --scope <vercel_scope>            # still from the repo root
    vercel inspect <url> --logs --scope <vercel_scope>           # if it fails
    ```
 
-   `.vercel/` stays git-ignored. Run the deploy in the background or with a long timeout: a foreground shell call is cut at 10 minutes.
+   `vercel api` answers nothing in an agent shell unless its stdin is closed: keep the `< /dev/null`. `.vercel/` stays git-ignored. Run the deploy in the background or with a long timeout: a foreground shell call is cut at 10 minutes.
 
    The Hobby plan allows only one cron per day: no cron in `vercel.json` for 1.0.
 
