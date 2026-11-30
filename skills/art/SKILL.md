@@ -26,6 +26,8 @@ disable-model-invocation: true
 4. **Look at each image** with `Read`. Redo only the one that is off: fix its prompt, then `--only <name> --force`, which counts against the budget.
 5. **Derive**: `pnpm images:build` (sharp, no network) produces the icons, splash screen and backgrounds in `apps/mobile/assets/images`, plus the website icons. Then `pnpm exec expo prebuild --clean` in `apps/mobile`, then a native build.
 6. **Full width**: the sign-in and paywall illustrations take 100% of the width. That was user feedback on Fastkind.
+7. **Splash**: the mascot itself, never the icon faded into a disc (Grassling feedback). Put `art/raw/splash.png`: the mascot on the splash's background color, which is the app's own background color (`app.json` `backgroundColor` and the splash plugin's, so no edge shows). If the app draws its mascot live (Skia), use a frame of that render: the same picture as the website's hero (`site`). `images:build` takes it; without it, the disc stays.
+   - A splash is a still image (iOS). For life, carry it on in JS for one beat: the same image at the same place and size over the first frame, a hop, then a fade into home (~550 ms), `pointerEvents="none"` so the main button works under it, a fade only under Reduce Motion. Changing the native splash needs a native build.
 
 ## Done when
 

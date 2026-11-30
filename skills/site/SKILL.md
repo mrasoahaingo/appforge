@@ -31,7 +31,9 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
    - real app screenshots;
    - verifiable facts (free, no account, data on the phone);
    - nothing announced that does not exist yet (Plus, accounts);
-   - an App Store badge as a `TODO` until publication, and "Coming soon to the App Store" meanwhile.
+   - an App Store badge as a `TODO` until publication, and "Coming soon to the App Store" meanwhile;
+   - if the app draws its mascot live (Skia), the hero shows that render, not a still: record the dev screen on the simulator (`xcrun simctl io <udid> recordVideo`), crop, match its background to the page's exactly (`ffmpeg lutrgb`), loop it with a short crossfade, and ship WebM + MP4 (~150 KB) with a poster; Reduce Motion shows the poster. A web port of the renderer that lacks the app's material is worse than the video;
+   - when the app's UI or rules change after this phase, redo the screenshots and every sentence that states a rule (home and support), then redeploy.
 
 5. **Vercel**, through the CLI, with the `<vercel_scope>` team from the profile:
 
@@ -54,7 +56,7 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
 
    The Hobby plan allows only one cron per day: no cron in `vercel.json` for 1.0.
 
-6. **Check online** the 8 pages: home, support, privacy and terms, in English and in French. Each returns 200, and `curl` + `grep` finds neither "to be completed" nor brackets.
+6. **Check online** the 8 pages (`curl -sL`, the root redirects by language; read the HTML with a parser, a proxied shell may truncate it), plus every video and image the home page loads (a proxy matcher that does not exclude `.mp4`/`.webm` turns them into 404s; the overlay's `proxy.ts` excludes them): home, support, privacy and terms, in English and in French. Each returns 200, and `curl` + `grep` finds neither "to be completed" nor brackets.
 
 ## Done when
 

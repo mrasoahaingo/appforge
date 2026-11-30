@@ -1,4 +1,4 @@
-# Lessons from Fastkind (November 27-29, 2026)
+# Lessons from Fastkind (November 27-29, 2026) and Grassling (November 30, 2026)
 
 What cost time, and the rule that prevents it. Every appforge phase already applies these rules; this file says why.
 
@@ -30,6 +30,16 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | 1.0 submitted free with an optional account (code by email or SMS), Plus pushed to 1.1 | the account added late, just before submission | the account is phase 7 of 1.0: optional, deletable, never in front of the main gesture; a review video shows creation and deletion (`store`) |
 | Grassling scaffold: `new-app.mjs` run in a foreground shell call, cut at the 10-minute limit during the installs; its `pnpm add` kept running alone, and a rerun into the emptied temporary folder fought it over `node_modules` (one `pnpm add -D` took 18 minutes) | about 30 minutes of phase 2 lost | `new-app.mjs` runs in the background (`scaffold` step 1) and refuses to start while a `node`/`pnpm` process still works in the destination; rerun into a new folder |
 | Grassling, first Release build for a real iPhone: Metro refused `expo-router/assets/file.png` (in the root `node_modules`, outside the watch folders); then the ASC API key could not enable Family Controls on the extensions' identifiers | two failed device builds | the overlay's `metro.config.js` watches the workspace root; a Screen Time app goes on a real iPhone through a local `xcodebuild -allowProvisioningUpdates` with the user's Apple account added in Xcode (EAS internal builds are ad hoc and need the Distribution entitlement) |
+| Grassling: told the user to send one Family Controls form per extension; the form is per team | a wasted round-trip with the user | one request per team at phase 2; after the grant, the capability ticked per identifier, `eas credentials:configure-build` signed in, `asc.mjs profiles` before the build (`ship`) |
+| Grassling: first submission refused by Apple (content rights not declared, App Privacy filled but not published), the reason hidden by a swallowed 409 | a submit attempt and a probe | `asc.mjs push` sets the content rights, `submit` prints Apple's associated errors; App Privacy "Publish" is a user click |
+| Grassling build 3, in review: the lock button looked dead for up to 15 s (the screen's clock ticked every 15 s) and apps stayed shielded after "Undo" (the monitor extension blocked again, late) | version withdrawn from review, builds 4 to 9 | refresh `now` on data changes; block only from the app, heal the shield on catch-up; test lock → end at once on a real iPhone before submitting (`build` step 9, `ship` step 7) |
+| Grassling: "Undo" made the big button, then replaced by "End now", then the user saw that ending early farmed time: the real fix was the reward rule (only a kept lock counts) | three UI rounds and two builds | decide the reward rule and what stopping early does before coding it (`build` step 2); look for the rule behind a confusing control |
+| Grassling: Settings opened as a sheet over the garden sheet, Apps as a third | flagged by the user against Apple's HIG | screens opened from a sheet are pushed inside it (`build` step 9) |
+| Grassling: hold-to-end with `Pressable`'s `onLongPress` opened the summary over a touch React Native still held: the sheet's "OK" needed two taps; acting on release made the sheet wait for the finger | two builds and a debug session | a native long press (Gesture Handler) for any hold that opens a sheet (`build` step 9) |
+| Grassling: store captures taken before two UI redesigns, and with the account card that the guest-only build hides | captures redone three times | captures after the last UI change, in the build's mode, retaken on every UI change before submission (`store` step 3) |
+| Grassling: splash = the icon faded into a disc; the user wanted the mascot | a native build | `art/raw/splash.png` (the mascot, live render frame when there is one) on the app's background color (`art` step 7) |
+| Grassling: the website's hero video 404'd (locale proxy matcher), and the site still promised the old rule after the rule change | a redeploy | the overlay's `proxy.ts` lets `.mp4`/`.webm` through; a rule change rewrites the site's sentences too (`site`) |
+| Grassling: a temporary `config.ts` flag (guest-mode captures) nearly went into an EAS build, which uploads the working tree | caught before upload | start EAS builds from a clean tree, then make temporary edits (`ship` step 3) |
 
 ## What worked, to do again
 

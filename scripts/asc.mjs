@@ -16,6 +16,8 @@
 //   node asc.mjs screenshots <bundleId> --dir store/framed [--dir store/framed-6.3] [--dry-run]
 //   node asc.mjs build       <bundleId> [--build 3] [--version 1.0.0] [--dry-run]
 //   node asc.mjs submit      <bundleId> --yes
+//   node asc.mjs cancel      <bundleId> --yes       withdraw the version from review
+//   node asc.mjs profiles    <bundleId> [--entitlement com.apple.developer.family-controls]
 //
 // Credentials: ~/.config/appforge/asc.json (machine-local, never committed):
 //   { "keyId": "ABC123", "issuerId": "uuid", "keyFile": "~/.config/appforge/AuthKey_ABC123.p8",
@@ -448,6 +450,63 @@ async function submit(bundleId) {
   ok(`submitted: ${r.data?.attributes?.state ?? 'check status'}`);
 }
 
+/**
+ * The App Store provisioning profiles of the app and its extensions (every
+ * bundle ID starting with `bundleId`), with the entitlements each one carries.
+ * Run it before an EAS build of an app with a managed capability (Family
+ * Controls): a profile made before Apple granted the Distribution entitlement
+ * lacks it, and the build fails at signing 15 minutes later.
+ */
+async function profiles(bundleId) {
+  if (!bundleId) fail('Give the bundle ID, e.g. com.example.myapp');
+  const want = opt('entitlement');
+  const ids = (await get(`/v1/bundleIds?filter[identifier]=${encodeURIComponent(bundleId)}&limit=50`)).data
+    .filter((b) => b.attributes.identifier === bundleId || b.attributes.identifier.startsWith(`${bundleId}.`));
+  // The identifiers that do not use the capability (a widget extension) are not expected to carry it.
+  const capability = want?.includes('family-controls') ? 'FAMILY_CONTROLS' : opt('capability');
+  let missing = 0;
+  for (const id of ids) {
+    if (want && capability) {
+      const caps = (await get(`/v1/bundleIds/${id.id}/bundleIdCapabilities`)).data.map((c) => c.attributes.capabilityType);
+      if (!caps.includes(capability)) {
+        console.log(`· ${id.attributes.identifier}: does not use ${capability}`);
+        continue;
+      }
+    }
+    const list = (await get(`/v1/bundleIds/${id.id}/profiles?limit=50`)).data.filter(
+      (p) => p.attributes.profileType === 'IOS_APP_STORE' && p.attributes.profileState === 'ACTIVE',
+    );
+    if (list.length === 0) {
+      console.log(`✘ ${id.attributes.identifier}: no active App Store profile`);
+      missing += 1;
+      continue;
+    }
+    for (const profile of list) {
+      const text = Buffer.from(profile.attributes.profileContent, 'base64').toString('latin1');
+      const dict = /<key>Entitlements<\/key>\s*<dict>([\s\S]*?)<\/dict>/.exec(text)?.[1] ?? '';
+      const keys = [...dict.matchAll(/<key>([^<]+)<\/key>/g)].map((m) => m[1]);
+      const ok = !want || keys.includes(want);
+      if (!ok) missing += 1;
+      console.log(`${ok ? '✔' : '✘'} ${id.attributes.identifier}: ${keys.filter((k) => !/^(application-identifier|keychain-access-groups|get-task-allow|beta-reports-active|com\.apple\.developer\.team-identifier)$/.test(k)).join(', ') || '(base entitlements only)'}`);
+    }
+  }
+  if (want && missing > 0) fail(`${missing} profile(s) without ${want}: enable the capability on each identifier (developer.apple.com), then \`eas credentials:configure-build -p ios -e production\` signed in with the Apple account, and regenerate.`);
+}
+
+/** Withdraws the version from review (Apple: "Remove from Review"). Needs --yes: the review queue is left. */
+async function cancel(bundleId) {
+  if (!flag('yes')) fail('Withdrawing from review needs the user\'s go-ahead: add --yes once they said so.');
+  const app = await findApp(bundleId);
+  const open = (await get(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS`)).data.filter((sub) =>
+    ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES'].includes(sub.attributes.state),
+  );
+  if (open.length === 0) fail('Nothing in review.');
+  for (const sub of open) {
+    const r = await api('PATCH', `/v1/reviewSubmissions/${sub.id}`, { data: { type: 'reviewSubmissions', id: sub.id, attributes: { canceled: true } } });
+    ok(`withdrawn: ${r.data?.attributes?.state ?? 'check status'} (the version becomes editable again, state DEVELOPER_REJECTED)`);
+  }
+}
+
 const commands = {
   check: () => check(),
   status: () => status(positional[0]),
@@ -455,6 +514,8 @@ const commands = {
   screenshots: () => screenshots(positional[0]),
   build: () => attachBuild(positional[0]),
   submit: () => submit(positional[0]),
+  cancel: () => cancel(positional[0]),
+  profiles: () => profiles(positional[0]),
 };
 if (!commands[cmd]) {
   console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'));

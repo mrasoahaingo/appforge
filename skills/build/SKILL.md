@@ -22,7 +22,8 @@ Fastkind's order (its "3-day execution plan"): the offline core first, then what
    - Done when: `pnpm test` covers every rule, edge cases included (midnight, time zones, very long durations, empty history).
 
 2. **The main screen**: the single gesture, at the bottom under the thumb, with a preselected setting.
-   - For the first minute, starting can be undone: an accidental tap leaves no trace.
+   - **Decide the reward rule with the user before coding it**: what earns, and what stopping early does. When the reward is time inside a commitment the user chose (a blocker, a focus or fasting session), only a session that reaches its chosen end counts; ending early stays possible but deliberate (a 2-second hold) and earns nothing, takes nothing away, never shows a "0". Otherwise tap-then-end farms progress. Show the promise during the session ("Grows 3 h at 9:00 PM").
+   - An accidental tap: an undo in the first minute only where nothing was promised yet. An undo that erases the first session sends the mascot back to its first stage and reads as a bug: not for commitment apps. When a control confuses the user, look for the rule behind it before changing the control.
    - Haptics on detents and main buttons.
    - The first tap already earns something (a "Day 1" badge).
 
@@ -49,6 +50,13 @@ Fastkind's order (its "3-day execution plan"): the offline core first, then what
    - the table of links in the `README.md`.
 
 8. **Check every state on screen**, in both languages, with screenshots (`sim`), and fix whatever overflows.
+
+9. **Native behaviours that broke on Grassling** (each one shipped to TestFlight before it was caught):
+   - **The screen's clock**: a `useNow(interval)` read before a tap makes the new session look "not started yet" until the next tick (up to the interval: "the button does nothing"). Refresh `now` when the data changes (`useNow(interval, locks)`).
+   - **A slow first call** (Screen Time's authorization, any OS sheet): a spinner on the button after 150 ms and repeated taps ignored; each tap started a new request.
+   - **No sheet on a sheet** (Apple's HIG): screens opened from a sheet (settings from the garden) are pushed inside it (a nested `Stack` in `app/<sheet>/_layout.tsx`, a "‹ Back" key, edge swipe).
+   - **Press and hold that opens a sheet**: use a native long press (Gesture Handler `useLongPressGesture`), not `Pressable`'s `onLongPress`. With the responder, the sheet opens over a touch React Native still holds, and its first tap is ignored ("OK needs two taps"). Two buttons swapped at the same place in the tree get their own `key`.
+   - **Screen Time** (FamilyControls, ManagedSettings, DeviceActivity): block from the app only, never again from the monitor's `intervalDidStart` (iOS wakes it seconds late: after an "end" it blocks again and nothing lifts it); on every catch-up (launch, foreground, every minute), lift any shield left on when no session runs. Test lock → end at once → open a picked app on a real iPhone: the simulator refuses Family Controls.
 
 ## Parallelism
 

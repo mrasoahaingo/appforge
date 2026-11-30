@@ -111,7 +111,7 @@ Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appf
   - `pty-run.py`: drives, through a file, a CLI that requires a terminal (`eas credentials`, the first `eas submit`);
   - `recap-sessions.py`: history of exchanges with Claude Code about an app;
   - `new-app.mjs`: generates an app (official inits, then the overlay, then installs);
-  - `asc.mjs`: App Store Connect through Apple's API (listing texts, categories, age rating, review information, price, availability, screenshots, build, submission, status);
+  - `asc.mjs`: App Store Connect through Apple's API (listing texts, categories, age rating, review information, price, availability, screenshots, build, submission, withdrawal from review, status, provisioning profiles' entitlements);
   - `forge-metrics.py`: active time and tokens per phase, from Claude Code transcripts.
 
 ## Limits

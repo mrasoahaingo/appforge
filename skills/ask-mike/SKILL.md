@@ -84,6 +84,10 @@ Situations that don't start at phase 1, then join the main flow.
 | "What's left before I can submit?" | `node ${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs status <bundle>`, the "Waiting on the user" section, then `store` and `ship` |
 | "How long did it take, where did the tokens go?" | `python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/forge-metrics.py <repo>`; the Metrics table in `docs/FORGE.md` |
 | "Apple rejected it" | read the rejection, fix, then `ship` again; if it's about the listing or privacy, `store` |
+| "I found a bug, the app is in review" | `node ${CLAUDE_PLUGIN_ROOT}/scripts/asc.mjs cancel <bundle> --yes` (on the user's yes), fix, then `ship` |
+| "The UI changed, the listing / site shows the old one" | `store` step 3 (captures, review notes), then `site`; both before the next submission |
+| "Apple granted Family Controls" / "the build fails at signing" | `ship`, "Managed capabilities": tick the capability on each identifier, `eas credentials:configure-build` signed in, `asc.mjs profiles` |
+| "This control is confusing" | look for the product rule behind it first (`build` step 2), then the control |
 | "Should I add a paywall?" | not before 1.0; then `monetize` |
 | "Users want to sync between devices" | `auth` |
 | "The name is taken" | `pitch`, step 3 (name check), before anything else |

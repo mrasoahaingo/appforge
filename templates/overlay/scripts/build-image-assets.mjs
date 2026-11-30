@@ -181,7 +181,13 @@ async function main() {
       .png()
       .toBuffer();
     const background = await cornerColor(icon);
-    await buildIcons(icon, background, await orb(icon, 600), await orb(icon, Math.round(1024 * ANDROID_SAFE_ZONE)));
+    // Splash: `art/raw/splash.png` when the app has one (the mascot itself, e.g. a frame of its live render,
+    // on the splash's background color: no disc around it); otherwise the icon faded into a disc.
+    const splashFile = path.join(RAW, 'splash.png');
+    const splashMark = existsSync(splashFile)
+      ? await sharp(splashFile).resize(600, 600, { fit: 'cover' }).png().toBuffer()
+      : await orb(icon, 600);
+    await buildIcons(icon, background, splashMark, await orb(icon, Math.round(1024 * ANDROID_SAFE_ZONE)));
     console.log(`Icon background measured: rgb(${background.r}, ${background.g}, ${background.b}).`);
     built += 1;
   }

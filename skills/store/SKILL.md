@@ -23,6 +23,8 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
      5. regions and languages (SMS countries if any);
      6. regulation: no medical or weight-loss claims, no third-party protected material.
 
+     Name the buttons exactly as the build labels them (e.g. "Hold to end", not "End now"): the reviewer looks for them. Rewrite and `push` the notes whenever a label or a rule changes.
+
      The contact itself comes from `~/.config/appforge/asc.json`, never from the repo.
    - `apple.advisory`: the age rating answers, using App Store Connect's `ageRatingDeclaration` attribute names, all `NONE` / `false` for a typical health or utility app. If Apple rejects an attribute name, `asc.mjs` prints the error; fix the name and push again.
 
@@ -41,6 +43,9 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
    - Framing: `node store/compose.mjs`. It uses headless Chrome and outputs 1320 × 2868 into `store/framed/`.
    - Also produce 1206 × 2622 (`sips -z 2622 1206`) into `store/framed-6.3/`: App Store Connect asked for that size on Fastkind.
    - Look at every final image.
+   - **The captures show the build being sent**: same mode (a guest-only 1.0 shows no account card: `EXPO_NO_DOTENV=1` is not enough when keys reach Metro another way, so set the flag off in `config.ts` for the session and `git checkout` it after), same rules (a fixture must still mean what its caption says after a rule change), same labels. Take them **after** the last UI change, and take them again whenever the UI changes before submission: check `git log` on the screens against the date of `store/screenshots`.
+   - The simulator does not always draw the Dynamic Island: draw the same black pill at the same place on every capture rather than mixing captures with and without it.
+   - Status bar: `xcrun simctl status_bar <udid> override --time 9:41 …`, then `clear` at the end.
 
 4. **Push**, after a dry run:
 

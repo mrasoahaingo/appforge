@@ -19,6 +19,14 @@ From the profile (`~/.config/appforge/profile.md`):
 - `apple_provider`: the label to choose at "Select a Provider";
 - to reuse rather than recreate: `distribution_certificate` (check its expiry date) and `asc_api_key`.
 
+## Managed capabilities (Family Controls, for a Screen Time app)
+
+An App Store build that carries `com.apple.developer.family-controls` cannot be signed until Apple grants the **Distribution** entitlement. Development builds sign without it.
+
+- **The request is per team**, not per bundle ID: one form at developer.apple.com/contact/request/family-controls-distribution (name, email, Team ID, "Get Entitlement"). Send it at phase 2 and put the request ID under "waiting on the user"; it takes days to weeks. Never tell the user to send one form per extension.
+- **Once Apple grants it** (an email "has been assigned to your account"): the user ticks **Family Controls (Distribution)** under Identifiers → each identifier that uses it (app, monitor, shield-config, shield-action) → Additional Capabilities. The ASC API key cannot do it, nor create those profiles: then `eas credentials:configure-build -p ios -e production` in the user's own terminal, signed in with the Apple account, answering **Y** to generate new profiles.
+- **Check before building**: `node $ASC profiles $B --entitlement com.apple.developer.family-controls` must be all ✔ (identifiers that don't use the capability, a widget, are skipped). A profile made before the grant lacks the entitlement and the EAS build fails at signing 15 minutes later.
+
 ## Steps
 
 1. `eas whoami`, then `eas init` in `apps/mobile` (first time only).
@@ -41,13 +49,17 @@ From the profile (`~/.config/appforge/profile.md`):
    ```
 
    It takes about 15 minutes, longer in the free-tier queue. Check `eas build:view <id> --json` every 5 minutes at most, and do other work in between.
+   - **Start it from a clean tree, before any temporary local edit** (a guest-mode flag for screenshots, debug logs): EAS uploads the working tree, uncommitted changes included. Once the build shows `IN_QUEUE`, the archive is sent and the tree can change.
+   - `autoIncrement` reserves the build number when the command starts: an interrupted `eas build` skips a number. Harmless; say it rather than look for the missing build.
+   - A fix found while a build is queued: cancel it (`eas build:cancel <id>`) rather than ship two builds in a row.
 4. **TestFlight**: `eas submit -p ios --profile production --id <build>`.
    - The first time, run it in the pseudo-terminal: it creates the App Store Connect record, which reserves the name, and the internal "Team (Expo)" group.
    - Then put `ascAppId` and `appleTeamId` in `eas.json`: later uploads run non-interactively.
    - Status: `eas submit:status -p ios --profile production --json --non-interactive`. Apple's processing takes 10 to 45 minutes.
 5. **Variables**: the `production` profile declares `"environment": "production"`, so the build reads the `EXPO_PUBLIC_*` variables of that EAS environment. With none there, the build runs in guest mode only and the account is hidden: check the Clerk and Supabase production variables before the final build (`eas env:list production`). `apps/mobile/ios/` stays ignored by git: EAS regenerates the native project.
 6. **Attach the final build** once Apple has processed it: `node $ASC build $B`, which picks the latest valid build of the version, or `--build <n>`. Then `node $ASC status $B` must be all ✔.
-7. **Ask the user to test** the TestFlight build on their iPhone (5 minutes): the main flow, the app in the background (Live Activity), the widget, then the phone set to English.
+7. **Ask the user to test** the TestFlight build on their iPhone (5 minutes): the main flow, the app in the background (Live Activity), the widget, then the phone set to English. For a Screen Time app also: lock then end at once, open a picked app (it must open), the shield's "Unlock 15 min", a lock left to end with the app closed. Every bug found here is cheaper than one found by the reviewer.
+   - Before each final build, check the store captures and the review notes still match the build (`store` step 3): a UI change after phase 9 makes them wrong.
 8. **Submission**: only once `status` is all ✔, the browser-only items of phase 9 are done, **and** the user has said to submit:
 
    ```bash
@@ -55,6 +67,8 @@ From the profile (`~/.config/appforge/profile.md`):
    ```
 
    `status` then shows "Waiting for Review". Review takes up to 48 hours.
+   - A refusal from Apple at this step names what blocks it (`submit` prints Apple's associated errors): usually the **App Privacy answers not published** (the user clicks "Publish" on App Privacy; an agent's click there can be refused by the permission check) or the content rights declaration (`push` sets it).
+   - **A blocking bug found while in review**: withdraw at once with the user's yes (`node $ASC cancel $B --yes`, state `DEVELOPER_REJECTED`, the version is editable again), fix, build, attach, submit again. Better than letting the reviewer hit it.
 9. After approval: App Store badge and listing link on the website, then redeploy.
 
 ## Done when
