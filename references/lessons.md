@@ -28,6 +28,7 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | Email sign-in by link, which opened the website then returned to the app | a dependency on the deployed site, twice the sign-in code | one code flow for email and SMS (`auth`) |
 | Production build profile without an explicit EAS environment | the production variables (Clerk, Supabase) at risk of not being read | `"environment": "production"` in the overlay's `eas.json` |
 | 1.0 submitted free with an optional account (code by email or SMS), Plus pushed to 1.1 | the account added late, just before submission | the account is phase 7 of 1.0: optional, deletable, never in front of the main gesture; a review video shows creation and deletion (`store`) |
+| Grassling scaffold: `new-app.mjs` run in a foreground shell call, cut at the 10-minute limit during the installs; its `pnpm add` kept running alone, and a rerun into the emptied temporary folder fought it over `node_modules` (one `pnpm add -D` took 18 minutes) | about 30 minutes of phase 2 lost | `new-app.mjs` runs in the background (`scaffold` step 1) and refuses to start while a `node`/`pnpm` process still works in the destination; rerun into a new folder |
 
 ## What worked, to do again
 
