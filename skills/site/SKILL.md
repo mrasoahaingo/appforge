@@ -70,6 +70,8 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
    - **Webhooks**: only `POST` exported; 400 before reading the body when the Svix headers are missing, 413 above a size cap, signature verified before any parsing, nothing secret or personal in logs, 503 without keys ("site only" mode).
    - Secrets added later (`CLERK_WEBHOOK_SIGNING_SECRET`, `SUPABASE_SECRET_KEY`): **Sensitive**, Production only, never Preview.
 
+   **Custom domain** (bought on the user's yes with `vercel domains buy <domain> --scope <vercel_scope> --amount <approved price> --use-billing-details --first-name … --last-name … --phone … --auto-renew`): add it and `www` (308 to the apex) to the project with `vercel api /v10/projects/<slug>/domains`; switch `PRODUCTION_URL` in `site.ts` and the URLs in `store.config.json`. **Redirect `<slug>.vercel.app` to it only once `https://<domain>` answers 200**: a fresh `.app` takes minutes to publish its nameservers, and an early redirect takes the site down.
+
 6. **Check online** the 8 pages (`curl -sL`, the root redirects by language; read the HTML with a parser, a proxied shell may truncate it), plus every video and image the home page loads (a proxy matcher that does not exclude `.mp4`/`.webm` turns them into 404s; the overlay's `proxy.ts` excludes them): home, support, privacy and terms, in English and in French. Each returns 200, and `curl` + `grep` finds neither "to be completed" nor brackets.
 
 ## Done when

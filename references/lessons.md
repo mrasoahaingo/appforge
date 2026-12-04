@@ -44,6 +44,7 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 
 | Grassling 1.0 titled "Grassling" alone, keywords chosen without search data: on release day it came 10th on its own name (behind lawn-mowing games) and on none of 24 tracked searches | a 1.0.1 just for search (new version, screenshots, build, review) | `scout rival` before the listing; title `<Name>: <main search>`, `en-GB` listing, screenshots in search order with keyword captions (`store` steps 1 and 3) |
 | Grassling site and Vercel project: deployment URLs public, functions in `iad1` while the privacy page said Paris, no security header, no sitemap or hreflang, "Coming soon" after approval | a hardening pass and a redeploy on release day | security and SEO are part of `site` step 4-5; the badge and Smart App Banner at `ship` step 9 |
+| Grassling: `grassling.vercel.app` set to redirect to the custom domain right after buying it, while the `.app` registry had not yet published Vercel's nameservers | about 10 minutes of site outage | buy and add the domain, wait until `https://<domain>` answers 200 with its certificate, only then redirect `<slug>.vercel.app` to it (`site` step 5) |
 
 ## What worked, to do again
 
