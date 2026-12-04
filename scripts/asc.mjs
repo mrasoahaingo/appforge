@@ -151,6 +151,19 @@ function appVersionFromRepo() {
 async function editableVersion(app, versionString, create = false) {
   const r = await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`);
   let v = r.data.find((x) => EDITABLE.includes(vstate(x)));
+  // An editable version with another number (e.g. 1.0.1 withdrawn from review
+  // to ship 1.0.2 instead): Apple allows one editable version, so rename it.
+  if (v && create && versionString && v.attributes.versionString !== versionString) {
+    const from = v.attributes.versionString;
+    if (DRY) {
+      console.log(`  [dry-run] PATCH /v1/appStoreVersions/${v.id} versionString ${from} → ${versionString}`);
+    } else {
+      v = (await api('PATCH', `/v1/appStoreVersions/${v.id}`, {
+        data: { type: 'appStoreVersions', id: v.id, attributes: { versionString } },
+      })).data;
+      ok(`renamed version ${from} → ${versionString}`);
+    }
+  }
   if (!v && create) {
     const vs = versionString ?? appVersionFromRepo();
     if (!vs) fail('No editable version and no version string (use --version).');

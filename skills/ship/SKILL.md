@@ -68,6 +68,7 @@ An App Store build that carries `com.apple.developer.family-controls` cannot be 
 
    `status` then shows "Waiting for Review". Review takes up to 48 hours.
    - A refusal from Apple at this step names what blocks it (`submit` prints Apple's associated errors): usually the **App Privacy answers not published** (the user clicks "Publish" on App Privacy; an agent's click there can be refused by the permission check) or the content rights declaration (`push` sets it).
+   - **Replacing a version still waiting for review** by a newer build (one version in review at a time): `cancel`, then `push $B --version <new>` renames the withdrawn version (Apple allows one editable version) and fills it, `build --build <n> --version <new>`, `submit`. One review instead of two.
    - **A blocking bug found while in review**: withdraw at once with the user's yes (`node $ASC cancel $B --yes`, state `DEVELOPER_REJECTED`, the version is editable again), fix, build, attach, submit again. Better than letting the reviewer hit it.
 9. **After approval** (`status` shows `READY_FOR_DISTRIBUTION`):
    - Website: official App Store badge, listing link and Smart App Banner (`site` step 4), then redeploy and check online.
