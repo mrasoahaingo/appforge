@@ -10,8 +10,14 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 
 ## Steps
 
-1. **`store.config.json`** (the file `eas metadata` also reads), in `en-US` and `fr-FR`:
+1. **`store.config.json`** (the file `eas metadata` also reads), in `en-US`, `en-GB` and `fr-FR`:
    - `apple.info[locale]`: `title`, `subtitle` (30 characters at most), `description`, `keywords` (100 characters at most in total, no word repeating the title), `promoText`, `marketingUrl`, `supportUrl`, `privacyPolicyUrl` (phase 8 URLs).
+   - **Search first, from 1.0.** A title and a subtitle can only change with a new version, and a new app with no ratings ranks only on the words they carry. Grassling 1.0, titled "Grassling" alone, came 10th on its own name behind lawn-mowing games and on no search at all; the keywords went into a 1.0.1.
+     - Before writing, run `scout rival` (or reuse `docs/research/scout-*.md`) for the searches rivals win, with Apple's search suggestions as the popularity signal.
+     - Title = `<Name>: <the main search>` ("Grassling: Block Reels, Shorts"); subtitle = the second search plus the category ("Screen Time Pet & App Blocker"). Keywords: the suggestions' words (free, stop, …), singular, comma-separated, no word already in the title or subtitle.
+     - **`en-GB`**: Apple indexes it in France and every English storefront except the US, with its own 100 keyword characters. Same texts as `en-US`, keywords adapted.
+     - Another company's product name in the title (Reels, Shorts) is common in a niche (a dozen rivals) and passed review once; write the fallback title without it in the log.
+   - **Promo text** first: free, no account, no paywall, in words people search. It can be changed at any time without review.
    - **Every feature mentioned exists in the build being sent.** No mention of what is coming (Plus), no medical or weight-loss promise.
    - Use the complaints from the study (phase 1) as selling points: no required account, no questionnaire, no paywall in front of the main gesture.
    - `apple.categories`, `apple.copyright` ("<year> <Name>").
@@ -45,6 +51,8 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 
    - The screens and the fixture of each are listed in `store/shots.json` (`"01-onboarding": "/?data=empty"`, …), shown at a fixed time (`"at": "14:00"`: the harness's `at=HH:MM`), so times on screen don't depend on when they are taken. Titles go in `store/captions.json` (same names, without `NN-`).
    - The script starts a Metro per language with no `.env`, guest mode (`EXPO_PUBLIC_CAPTURE_GUEST=1`), LogBox hidden and the command file; sets the status bar to 9:41; relaunches the app; captures each screen into `store/screenshots/<locale>/`; cleans up; frames 1320 × 2868 (`store/framed/`) and 1206 × 2622 (`store/framed-6.3/`, which App Store Connect asked for on Fastkind) with `store/compose.mjs`, which also draws the Dynamic Island (`_config.island`). `--push` uploads them. A development build must be installed on the simulator.
+   - **Order and captions for search.** Search results show only the first three screenshots: 01 states the promise on the main screen in action ("Block Reels & Shorts", a running lock), 02 the main gesture, 03 the reward. Onboarding goes last ("Free. No account."). Apple reads caption text for ranking: put the searched words in the titles. Captions follow the app's banned-word list too (Grassling's 1.0 shipped "Nothing is lost").
+   - `en-GB` uses the `en-US` images: copy `framed*/en-US` to `framed*/en-GB` after composing.
    - Rerun it after every UI change before submission: it costs minutes, not an hour.
    - Look at every final image.
    - **The captures show the build being sent**: same mode (guest-only 1.0: no account card, hence `EXPO_PUBLIC_CAPTURE_GUEST`; `config.ts` keeps `&& !isCaptureGuest` once `auth` switches the account on), same rules (a fixture must still mean what its caption says after a rule change), same labels. Check `git log` on the screens against the date of `store/screenshots`.
@@ -74,7 +82,9 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 6. **Browser, for the pages the API does not cover.** Load the `claude-in-chrome` skill.
    - **App Privacy**: with the optional account, declare only what the account stores (contact info: email or phone; identifiers: user ID; the synced data), linked to the user, used for app functionality, **no tracking**. "Data Not Collected" only if the app has no account.
    - **Regulated medical device**: "No" if the app neither measures nor diagnoses anything.
-   - **Digital Services Act**: only if `dsa_declared` is not `yes` in the profile, and it is **up to the user**. Without it, the app is not distributed in the EU.
+   - **Digital Services Act**: only if `dsa_declared` is not `yes` in the profile, and it is **up to the user**. Without it, the app is not distributed in the EU. **Declared is not enough: Apple verifies it, which took Grassling more than 4 days**, during which the approved app was missing from all 27 EU storefronts. Check App Store Connect > Business > Compliance shows "Verified" (not "In review") before submitting.
+
+7. **`store/rank-keywords.json`**: the app id, the storefronts it must exist in (with at least two EU ones) and 5 to 10 tracked searches per storefront, taken from step 1. `ship` measures with it after approval.
 
    If Chrome does not respond, add these items to "Waiting on the user" with the exact clicks, and move on.
 
@@ -82,4 +92,4 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 
 - `asc.mjs status` is all ✔ except the build.
 - App Privacy and the medical device declaration are done, or listed under "Waiting on the user".
-- `store.config.json`, `store/asc.json` and the screenshots are committed.
+- `store.config.json` (with `en-GB`), `store/asc.json`, `store/rank-keywords.json` and the screenshots are committed.

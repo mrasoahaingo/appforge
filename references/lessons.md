@@ -1,4 +1,4 @@
-# Lessons from Fastkind (November 27-29, 2026) and Grassling (November 30, 2026)
+# Lessons from Fastkind (November 27-29, 2026) and Grassling (November 30 - December 4, 2026)
 
 What cost time, and the rule that prevents it. Every appforge phase already applies these rules; this file says why.
 
@@ -15,6 +15,7 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | A postal address was requested for the legal notice | a question to the user for nothing | for a free 1.0: publisher = app name + a dedicated Gmail, host named; full identity only before selling |
 | Apple review contact: phone required | submission delayed | ask the user for it at minute 0 |
 | Digital Services Act not declared | the app is not distributed in the EU until it is | add it to "waiting on the user" as early as phase 9 |
+| Grassling: DSA declared on submission day, still "under verification" 4 days later; the approved app was missing from all 27 EU storefronts, France included, and nothing in `asc.mjs status` showed it | the launch market without the app on release day | declare at minute 0 and check "Verified" before submitting (`forge`, `store` step 6); `store-rank.mjs` checks availability per storefront after approval (`ship` step 9) |
 | Metro and the command servers killed at the background task limit | repeated restarts | `hc run --outlive-parent` in herdr; otherwise a long timeout, and tell the user |
 | Port 8081 taken by another project, `RCT_jsLocation` ignored | the app loaded the other project's bundle | build with `--port` baked in |
 | A user message meant for another session ("the reader") | — | say so, change nothing, offer both readings |
@@ -40,6 +41,9 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | Grassling: splash = the icon faded into a disc; the user wanted the mascot | a native build | `art/raw/splash.png` (the mascot, live render frame when there is one) on the app's background color (`art` step 7) |
 | Grassling: the website's hero video 404'd (locale proxy matcher), and the site still promised the old rule after the rule change | a redeploy | the overlay's `proxy.ts` lets `.mp4`/`.webm` through; a rule change rewrites the site's sentences too (`site`) |
 | Grassling: a temporary `config.ts` flag (guest-mode captures) nearly went into an EAS build, which uploads the working tree | caught before upload | start EAS builds from a clean tree, then make temporary edits (`ship` step 3) |
+
+| Grassling 1.0 titled "Grassling" alone, keywords chosen without search data: on release day it came 10th on its own name (behind lawn-mowing games) and on none of 24 tracked searches | a 1.0.1 just for search (new version, screenshots, build, review) | `scout rival` before the listing; title `<Name>: <main search>`, `en-GB` listing, screenshots in search order with keyword captions (`store` steps 1 and 3) |
+| Grassling site and Vercel project: deployment URLs public, functions in `iad1` while the privacy page said Paris, no security header, no sitemap or hreflang, "Coming soon" after approval | a hardening pass and a redeploy on release day | security and SEO are part of `site` step 4-5; the badge and Smart App Banner at `ship` step 9 |
 
 ## What worked, to do again
 

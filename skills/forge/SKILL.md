@@ -36,7 +36,7 @@ This is the only moment forge waits for the user. Collect, in a **single message
    - the **App Review contact**: first name, last name, phone, email. Saved in `~/.config/appforge/asc.json` under `review`;
    - the app's **public contact email**: an existing address, or a new Gmail the user creates now (it needs their date of birth). Saved as `contact_email_pattern` if reusable;
    - the **App Store Connect API key**, if `asc.mjs check` failed: the user creates it once (Users and Access > Integrations > Team Keys, role App Manager) and gives the key ID, issuer ID and `.p8` path;
-   - **Digital Services Act** trader status already declared on the Apple account? It is declared once per account; saved as `dsa_declared` in the profile;
+   - **Digital Services Act** trader status already declared **and verified** on the Apple account (App Store Connect > Business > Compliance shows "Verified")? It is declared once per account; saved as `dsa_declared` in the profile. If not, the user declares it now: Apple's verification takes days, and an app approved before it ends is missing from all 27 EU storefronts;
    - **App Store Connect open in Chrome** for the few pages the API does not cover (App Privacy, medical device declaration);
    - the **budget**: Kie.ai images (default 15) and any paid plan.
 4. Record the answers (without secrets) under "Preflight" in the log, then **do not wait for the user again** until phase 10 asks for the go-ahead to submit.

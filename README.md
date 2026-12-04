@@ -112,13 +112,14 @@ Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appf
   - `recap-sessions.py`: history of exchanges with Claude Code about an app;
   - `new-app.mjs`: generates an app (official inits, then the overlay, then installs);
   - `asc.mjs`: App Store Connect through Apple's API (listing texts, categories, age rating, review information, price, availability, screenshots, build, submission, withdrawal from review, status, provisioning profiles' entitlements);
+  - `store-rank.mjs`: after release, the app's position on each tracked search and its presence in each storefront (an EU-only gap means the Digital Services Act is not verified yet), with a dated history;
   - `forge-metrics.py`: active time and tokens per phase, from Claude Code transcripts.
 
 ## Limits
 
 - iOS first: Android has not been done end to end yet.
 - The plugin has been used for one app. It will change with each new app.
-- `asc.mjs`: `check`, `status` and `push` have run against a real App Store Connect account (a second app's full listing, November 29, 2026); `screenshots`, `build` and `submit` not yet. Run `push --dry-run` and `status` first.
+- `asc.mjs`: every command has run against a real App Store Connect account (Grassling: 1.0 submitted and approved, then a 1.0.1 created, filled, given screenshots and a build, and submitted, December 4, 2026). Run `push --dry-run` and `status` first.
 - A generated app has been installed, checked, bundled and built (Expo SDK 58, Next.js 16.4 at the time), but not yet run on a simulator through a native build.
 - The legal notice approach described (publisher with no address for a free app) reflects French law as understood for this project: it is not legal advice.
 

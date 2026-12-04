@@ -31,7 +31,8 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
    - real app screenshots;
    - verifiable facts (free, no account, data on the phone);
    - nothing announced that does not exist yet (Plus, accounts);
-   - an App Store badge as a `TODO` until publication, and "Coming soon to the App Store" meanwhile;
+   - an App Store badge as a `TODO` until publication, and "Coming soon to the App Store" meanwhile. At approval (`ship` step 9): Apple's official badge artwork per language (vendored SVG, never redrawn), the listing URL (`/fr/app/id<n>` for French), and the Smart App Banner (`metadata.itunes.appId`); the App Store id lives once in `src/lib/site.ts`;
+   - **SEO from the same searches as the listing** (`store` step 1): title, description and section headings use them where they read naturally, never a rival's name; `alternates` (canonical + `en`/`fr`/`x-default`) on every page; `app/sitemap.ts` with the same alternates and `app/robots.ts`; `MobileApplication` JSON-LD (price 0, iOS, App Store URL, **no rating or review**) and `FAQPage` JSON-LD on support only if it mirrors visible answers. `siteUrl` falls back to the production URL, never `localhost`, so a canonical never points at a dev address;
    - if the app draws its mascot live (Skia), the hero shows that render, not a still: record the dev screen on the simulator (`xcrun simctl io <udid> recordVideo`), crop, match its background to the page's exactly (`ffmpeg lutrgb`), loop it with a short crossfade, and ship WebM + MP4 (~150 KB) with a poster; Reduce Motion shows the poster. A web port of the renderer that lacks the app's material is worse than the video;
    - when the app's UI or rules change after this phase, redo the screenshots and every sentence that states a rule (home and support), then redeploy.
 
@@ -56,10 +57,24 @@ Apple requires a support URL and a privacy policy. The website hosts them, and r
 
    The Hobby plan allows only one cron per day: no cron in `vercel.json` for 1.0.
 
+   **Security, once per project** (projects created by the CLI come with none of it):
+   - **Deployment Protection**: every `<slug>-<hash>.vercel.app` deployment URL is public by default. Standard protection keeps only the production domain public:
+     ```bash
+     vercel api "/v9/projects/<slug>?teamId=$TEAM" -X PATCH --input - <<'EOF'
+     {"ssoProtection":{"deploymentType":"all_except_custom_domains"}}
+     EOF
+     ```
+     Check: a deployment URL answers 302 to `vercel.com/sso-api`, the production domain 200.
+   - **Function region next to the database** the privacy page names: `"regions": ["cdg1"]` in `apps/web/vercel.json` for a Paris Supabase (the default is `iad1`, in the US).
+   - **HTTP headers** in `next.config.ts` `headers()` for `/:path*`: a nonce-free CSP (`default-src 'self'`, `script-src 'self' 'unsafe-inline'` because pages are prerendered with Cache Components and a nonce would make each render per request; `'unsafe-eval'` in dev only; `vercel.live` only when `VERCEL_ENV === "preview"`; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, a `Permissions-Policy` denying camera, microphone, geolocation, payment…, `Cross-Origin-Opener-Policy: same-origin`. Test in a browser that the fonts, images and hero video load with no CSP error. (`access-control-allow-origin: *` on static files comes from Vercel, not from the app.)
+   - **Webhooks**: only `POST` exported; 400 before reading the body when the Svix headers are missing, 413 above a size cap, signature verified before any parsing, nothing secret or personal in logs, 503 without keys ("site only" mode).
+   - Secrets added later (`CLERK_WEBHOOK_SIGNING_SECRET`, `SUPABASE_SECRET_KEY`): **Sensitive**, Production only, never Preview.
+
 6. **Check online** the 8 pages (`curl -sL`, the root redirects by language; read the HTML with a parser, a proxied shell may truncate it), plus every video and image the home page loads (a proxy matcher that does not exclude `.mp4`/`.webm` turns them into 404s; the overlay's `proxy.ts` excludes them): home, support, privacy and terms, in English and in French. Each returns 200, and `curl` + `grep` finds neither "to be completed" nor brackets.
 
 ## Done when
 
 - The `https://<slug>.vercel.app` URL is recorded in the log and in `store.config.json` (support, marketing, privacy).
-- The 8 pages are checked online.
+- The 8 pages are checked online, with the security headers, canonical and hreflang in the HTML, `/sitemap.xml` and `/robots.txt` answering 200.
+- Deployment Protection is standard and the function region matches the database's.
 - Commit done.
