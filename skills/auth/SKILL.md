@@ -26,6 +26,11 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 4. **Apple and Google**: off at first, in Clerk and in the app (`isSocialSignInEnabled = false`). Apple becomes mandatory as soon as Google is offered on iOS.
 5. Check from the public side: `curl https://<FAPI domain>/v1/environment?_is_native=true`.
 6. **Production instance** (after the user's `clerk deploy`): it copies the dev config, **except the Native API**, which neither `config` nor the Backend API exposes. The user switches it on in the dashboard (Native applications page of the production instance); until then the production FAPI answers `native_api_disabled` and the app signs nobody in. Then re-check step 5 on `clerk.<domain>` and the SMS countries (`GET /instance/communication --instance prod`) against the listing's storefronts (en-GB listing → GB).
+7. **Production keys and webhook**, without a secret ever printed:
+   - Supabase secret key: `supabase projects api-keys -o json` returns it **masked** (`sb_secret_xxxx·····`); take it from the Management API, `GET /v1/projects/<ref>/api-keys?reveal=true` (token in the Keychain, service "Supabase CLI"), and check it with one REST call before using it.
+   - Clerk webhook: `clerk api /webhooks/svix_url -X POST --instance prod` gives a portal URL whose `#key=` holds `{appId, oneTimeToken, region}`; exchange the token at `https://api.<region>.svix.com/api/v1/auth/one-time-token`, create the endpoint (`user.created`, `user.updated`, `user.deleted`), read its secret, and pipe it into `vercel env add CLERK_WEBHOOK_SIGNING_SECRET production --sensitive`.
+   - EAS `production`: the `EXPO_PUBLIC_*` keys (pk_live, Supabase URL and publishable key, SMS flag) **and `EXPO_PUBLIC_WEB_URL`**.
+   - Verify end to end: no signature → 400 (503 means a variable is missing), then a throwaway user created and deleted in Clerk prod must create and remove its profile row; redeploy after every variable change.
 
 ## In the app
 
