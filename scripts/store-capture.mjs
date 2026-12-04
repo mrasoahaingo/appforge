@@ -5,6 +5,7 @@
 //
 // Reads `<app>/store/shots.json`:
 //   { "shots": { "01-onboarding": "/?data=empty", "02-first-lock": "/?data=fresh", … },
+//     (or a shot as { "href": "/?do=start", "settleMs": 20000 } when a screen needs longer),
 //     "at": "14:00", "port": 8091, "remotePort": 8795, "settleMs": 6000 }
 // `at`: every fixture is shown at that time of today (the harness's `at=HH:MM`), so
 // times on screen do not depend on when the captures are taken.
@@ -144,9 +145,12 @@ try {
 
     const out = join(app, 'store', 'screenshots', locale);
     mkdirSync(out, { recursive: true });
-    for (const [name, href] of shots) {
+    for (const [name, shot] of shots) {
+      // A shot is a path, or { href, settleMs } for a screen that needs longer
+      // (a running session, a summary at the end of one).
+      const href = typeof shot === 'string' ? shot : shot.href;
       go(withAt(href));
-      await sleep(settleMs);
+      await sleep(typeof shot === 'string' ? settleMs : Number(shot.settleMs ?? settleMs));
       simctl('io', udid, 'screenshot', join(out, `${name}.png`));
       console.log(`  ✔ ${locale}/${name}  ${href}`);
     }
