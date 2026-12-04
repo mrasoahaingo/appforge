@@ -25,6 +25,7 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 3. **SMS**: blocked by default to almost every country. `PATCH /instance/communication` with `blocked_country_codes`. Real SMS are billed: in development, use the test numbers `+15555550100` to `0199`, code `424242`.
 4. **Apple and Google**: off at first, in Clerk and in the app (`isSocialSignInEnabled = false`). Apple becomes mandatory as soon as Google is offered on iOS.
 5. Check from the public side: `curl https://<FAPI domain>/v1/environment?_is_native=true`.
+6. **Production instance** (after the user's `clerk deploy`): it copies the dev config, **except the Native API**, which neither `config` nor the Backend API exposes. The user switches it on in the dashboard (Native applications page of the production instance); until then the production FAPI answers `native_api_disabled` and the app signs nobody in. Then re-check step 5 on `clerk.<domain>` and the SMS countries (`GET /instance/communication --instance prod`) against the listing's storefronts (en-GB listing → GB).
 
 ## In the app
 
