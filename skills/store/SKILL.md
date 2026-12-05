@@ -82,7 +82,7 @@ Fastkind's listing took about 180 browser actions in App Store Connect. `asc.mjs
 6. **Browser, for the pages the API does not cover.** Load the `claude-in-chrome` skill.
    - **App Privacy**: with the optional account, declare only what the account stores (contact info: email or phone; identifiers: user ID; the synced data), linked to the user, used for app functionality, **no tracking**. "Data Not Collected" only if the app has no account.
    - **Regulated medical device**: "No" if the app neither measures nor diagnoses anything.
-   - **Digital Services Act**: only if `dsa_declared` is not `yes` in the profile, and it is **up to the user**. Without it, the app is not distributed in the EU. **Declared is not enough: Apple verifies it, which took Grassling more than 4 days**, during which the approved app was missing from all 27 EU storefronts. Check App Store Connect > Business > Compliance shows "Verified" (not "In review") before submitting.
+   - **Digital Services Act**: only if `dsa_declared` is not `yes` in the profile, and it is **up to the user**. Without it, the app is not distributed in the EU. **Declared is not enough: Apple verifies it, and Grassling's was still "In review" 5 days later** (the only mail: "We received your trader contact information", nothing to answer; past a week, the user writes to Apple through developer.apple.com/contact), during which the approved app was missing from all 27 EU storefronts. Check App Store Connect > Business > Compliance shows "Verified" (not "In review") before submitting.
 
 7. **`store/rank-keywords.json`**: the app id, the storefronts it must exist in (with at least two EU ones) and 5 to 10 tracked searches per storefront, taken from step 1. `ship` measures with it after approval.
 
