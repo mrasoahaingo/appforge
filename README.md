@@ -112,7 +112,7 @@ Fill it in: folders, bundle prefix, Apple team, Vercel team… Otherwise, `/appf
   - `recap-sessions.py`: history of exchanges with Claude Code about an app;
   - `new-app.mjs`: generates an app (official inits, then the overlay, then installs);
   - `asc.mjs`: App Store Connect through Apple's API (listing texts, categories, age rating, review information, price, availability, screenshots, build, submission, withdrawal from review, status, provisioning profiles' entitlements);
-  - `store-rank.mjs`: after release, the app's position on each tracked search and its presence in each storefront (an EU-only gap means the Digital Services Act is not verified yet), with a dated history;
+  - `store-rank.mjs`: after release, the app's position on each tracked search and its presence in each storefront (an EU-only gap points at the app's Digital Services Act status: trader while the account is being verified), with a dated history;
   - `forge-metrics.py`: active time and tokens per phase, from Claude Code transcripts.
 
 ## Limits

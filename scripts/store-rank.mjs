@@ -12,8 +12,8 @@
 // Source: Apple's public iTunes Search API (no key). Close to the App Store's
 // own search but not identical (no personal history, no ads): compare runs
 // with each other. An app missing from every EU storefront while present
-// elsewhere means the Digital Services Act declaration is missing or still
-// under verification (App Store Connect > Business > Compliance).
+// elsewhere: the app's Digital Services Act status (App Compliance, per app)
+// is trader while the account's verification is pending, or not set.
 
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -69,7 +69,7 @@ if (missing.length === 0) {
 } else {
   const onlyEu = missing.every((country) => EU.has(country));
   out(
-    `**Missing from: ${missing.join(', ')}**${onlyEu ? ' (EU only: Digital Services Act declaration missing or still under verification, App Store Connect > Business > Compliance)' : ' (check availability in App Store Connect; a release less than 24 h old may still be propagating)'}.`,
+    `**Missing from: ${missing.join(', ')}**${onlyEu ? ' (EU only: Digital Services Act. The app\'s Pricing and Availability > Manage says why; a trader app waits for the account\'s verification, a non-trader app sells at once: App Compliance > Digital Services Act)' : ' (check availability in App Store Connect; a release less than 24 h old may still be propagating)'}.`,
   );
 }
 out();

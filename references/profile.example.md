@@ -25,7 +25,7 @@ Angle-bracket placeholders in the skills (`<projects>`, `<bundle_prefix>`…) re
 - `distribution_certificate`: distribution certificate already on the Expo account, to reuse (ID, expiry date).
 - `asc_api_key`: App Store Connect API key already on the Expo account, to reuse.
 
-- `dsa_declared`: `yes` once the Digital Services Act trader status is declared on the Apple account (once per account).
+- `dsa_declared`: `yes` once the Digital Services Act trader contact information is declared on the Apple account (once per account). Each app also gets trader or non-trader in its App Compliance page.
 
 App Store Connect API credentials and the App Review contact live in a separate JSON file, read by `scripts/asc.mjs`: `~/.config/appforge/asc.json`
 

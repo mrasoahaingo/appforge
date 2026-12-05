@@ -37,6 +37,8 @@ The category's negative reviews shaped the positioning: 42% target a forced payw
   - "Restore purchases" always reachable;
   - purchase without an account.
 
+- **Before submitting the first version that sells**: if the app was declared **non-trader for this app** (Digital Services Act, App Compliance page), the user switches it to **trader** (a legal declaration, theirs), and the account's trader verification must be done (Business > Compliance "Verified"), or the app becomes "Cannot sell" in the EU.
+
 ## RevenueCat
 
 1. SDK `react-native-purchases` 11: version 12 only ships through Swift Package Manager, while Expo 58 stays on CocoaPods. Load it on demand, only when a key exists (`services/purchases.ts`). Keep the last known state, bounded by the end of the paid period.
