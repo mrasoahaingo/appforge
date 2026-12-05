@@ -12,6 +12,7 @@ The category's negative reviews shaped the positioning: 42% target a forced payw
 
 - **Everything free stays free.** Plus adds depth: trends, custom settings, widgets and styles, Apple Health, a PDF report.
 - Never paid: the account, backup, history, exporting your data.
+- **Never sell unblocking, pause or break credits, and never ration breaks behind earned credits.** Paid credits sell access to the user's own apps (the category's worst reviews); earned credits make a free break scarce, a loss for the free app. When a user asks for credits, find the need behind it first (Grassling, 2026-12-05: a longer break → a free 15 min / 30 min / 1 h break chosen in the app, a choice rather than a reflex, see Grassling's `PLAN.md` 6b).
 - **When the offer appears**:
   - after the Habit Moment (starting threshold: 5th completed use, to confirm by measurement);
   - a first time with a gift computed from **their** data ("Your first week");

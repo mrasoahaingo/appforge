@@ -42,6 +42,8 @@ Always `CLERK_MODE=agent clerk … < /dev/null`, otherwise `config patch` waits 
 
 ## Supabase
 
+- **Local stack after `supabase link`**: the link writes the hosted project's versions to `supabase/.temp/*-version`; a hosted PostgREST version may have no Docker image (`rest-version` v17.1, "manifest unknown"), and `supabase start` hangs pulling it. Delete `supabase/.temp/rest-version` (git-ignored) before `supabase start`; `supabase db push --linked` still targets the hosted project.
+
 - **A deleted account stays deleted.** Svix retries failed deliveries for hours and does not order them: a `user.created` that failed once can land after `user.deleted` (Grassling, 2026-12-04: a deleted test user's profile came back with its email). Keep a `deleted_accounts` tombstone (the Clerk ID only), skip profile inserts for tombstoned IDs in a `before insert` trigger (return null: the webhook answers 200 and Svix stops), and make both deletion paths (`delete_my_data()` from the app, `forget_account()` from the webhook) tombstone first. Test it in pgTAP and once in production by replaying the `user.created` through Svix after the deletion. Say in the privacy page that only the random technical ID is kept.
 
 - Clerk as third-party auth. RLS on `(select auth.jwt()->>'sub')`, user keys as `text`.

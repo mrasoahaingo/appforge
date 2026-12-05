@@ -38,6 +38,11 @@ To send the app to the background: `xcrun simctl launch <udid> com.apple.Prefere
 - No `CI=1` for a Metro you keep, otherwise it stops watching files.
 - If an "Open in …?" dialog stays on screen after `run:ios`: `simctl shutdown`, then `boot`, then launch the app with `simctl launch`.
 - A dedicated `<slug>-check` simulator; never touch other projects' simulators (listed in the profile notes).
+- **Check both ports before building**: Metro's and the command server's (`lsof -iTCP:<port> -sTCP:LISTEN`, then `lsof -p <pid> | grep cwd` to see whose it is). Grassling, 2026-12-05: 8091 (its baked port) and 8799 were held by other projects; the dev client then loaded **another app's bundle** from the busy port. Build on a free port (`--port 8093`); the command server's port only lives in `EXPO_PUBLIC_DEV_REMOTE`, read by Metro, so changing it needs a Metro restart, not a rebuild.
+- **Never answer an Expo prompt unread.** `expo run:ios` may ask "Continue?" (bundle id already registered: yes is fine) and then "Install the updated dependencies?" (no: it rewrites `package.json`). Read the prompt in the terminal first, answer that one only.
+- **Run Expo from `apps/mobile`, never from the repo root.** Started at the root, `expo run:ios` creates `ios/` and `app.json` there and adds expo/react/react-native to the root `package.json`. An Orca terminal starts in the worktree root whatever the shell's cwd: put `cd <repo>/apps/mobile &&` inside `--command`. If it happens: interrupt, `git checkout -- package.json`, remove the root `ios/` and `app.json`, `pnpm install --frozen-lockfile --offline`.
+- After `expo run:ios` fails to open the app ("Open in …?"), Metro stops with it: start `expo start --port <n> --dev-client` again, then `simctl shutdown`/`boot`/`launch`, and check the app's connection with `lsof -a -p $(pgrep -n <App>) -iTCP`.
+- **Harness actions that need Screen Time** (or any capability the simulator refuses: "not authorised for Family Controls") call the store directly, as `do=break` does; the real service would take the change back on the native failure. Keep the service path for the device.
 - Language: `EXPO_PUBLIC_LOCALE=fr` when starting Metro.
 
 ## Background tasks
@@ -51,6 +56,7 @@ Metro, the command server and Supabase are long-running processes.
   hc wait <slug>-metro --output "Waiting on"
   ```
 
+- **In Orca**: `orca terminal create --title <slug>-metro --command "cd <repo>/apps/mobile && …"` (the terminal starts in the worktree root), read with `orca terminal read`, stop with `orca terminal close` when done.
 - **Outside herdr**: `run_in_background` with a long `timeout`. In Fastkind, Metro was killed several times at the 30 to 60 minute limit: tell the user when it happens and restart on the same port.
 
 ## Checking motion
