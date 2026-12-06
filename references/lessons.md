@@ -52,6 +52,8 @@ What cost time, and the rule that prevents it. Every appforge phase already appl
 | Kettlewake: `store-research.py` returned 0 reviews for Alarmy: Apple's JSON reviews feed answered 403 for every app, the XML feed 200 | a reader rewritten mid-phase (`kettlewake/docs/research/reviews_xml.py`) | switch `store-research.py` to the XML feed when the JSON one answers 403 |
 | Kettlewake: the simulator refuses AlarmKit, so the evening home showed "Alarms off" and was left out of the store screenshots | the app's key screen missing from the listing | a fixture that fakes an authorized alarm for captures (`store` step 3) |
 | Kettlewake: `forge-metrics.py` reads `~/.claude/projects`, but sessions started from Orca live under `$CLAUDE_CONFIG_DIR/projects` | empty metrics | run it with a temporary `HOME` whose `.claude` links to `$CLAUDE_CONFIG_DIR` and `--match <Name>` |
+| Mannafall: the conductor waited on Orca chat agents with `agent read` until `state` left `working`; a phase agent that waits on its own build or monitor ends its turn (`done`) and resumes later | one false "phase finished" during `ship` | wait for the phase's final commit plus a clean tree, then read the report; a `done` state alone is not the end of a phase |
+| Mannafall: the five translations (21 MB of JSON) compiled into the Hermes bundle (43.6 MB), ~4.5 s on a plain background at launch, found in `art` and fixed only in `audit` | a native rebuild and a converter rework late | large static data ships as app assets read behind the launch screen from `scaffold`, never as JSON imports |
 
 ## What worked, to do again
 
