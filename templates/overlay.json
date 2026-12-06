@@ -176,7 +176,7 @@
         "expo-font", "@expo-google-fonts/inter", "expo-haptics", "expo-localization",
         "@react-native-async-storage/async-storage", "zustand"
       ],
-      "expoDev": ["eslint", "eslint-config-expo"],
+      "expoDev": ["eslint@^9", "eslint-config-expo"],
       "$add": "NativeWind 5 is still a release candidate: `latest` is v4, so the `rc` tag is explicit (nativewind.dev/v5 installation). Drop the tag once v5 is `latest`.",
       "add": ["nativewind@rc", "react-native-css@rc"],
       "addDev": ["tailwindcss", "@tailwindcss/postcss", "postcss", "vitest"]

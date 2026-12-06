@@ -72,6 +72,10 @@ Each phase runs in a **subagent with a fresh context**, so the conductor's threa
 - Inside a phase, parallel agents with strict, non-overlapping write scopes are fine (4 at most). Review their diffs before the phase reports.
 - The conductor reads the report and the diff summary (`git log -1 --stat`), not the files themselves, unless the report shows a problem.
 
+## Proposals before implementing
+
+Right after phase 2 (or during its waits), run the **proposals step of `art`** (`Proposals first`), then `build`. Phase 3 codes against the chosen boards in `art/proposals/`; the rest of `art` (final images, derivation) stays in phase 4. Same for onboarding: `onboarding` proposes three tracks before integrating one.
+
 ## Start long waits early
 
 Waiting on EAS, Apple and DNS is calendar time, not work: start it as soon as there is something to send.
@@ -89,7 +93,7 @@ Waiting on EAS, Apple and DNS is calendar time, not work: start it as soon as th
 | 1 | Framing | `pitch` | complete `docs/PLAN.md`, name free on the App Store in the target countries |
 | 2 | Skeleton | `scaffold` (+ `i18n`) | app generated (inits + overlay), boots on the simulator in English and French, `pnpm check` green, first commit; early build and site started |
 | 3 | Build | `build` | every fixture state seen on screen, in both languages |
-| 4 | Visuals | `art` | icon, splash screen, backgrounds, derived by script |
+| 4 | Visuals | `art` | **proposals first** (2-3 directions, icons, every screen mocked up, one chosen), then icon, splash screen, backgrounds, derived by script |
 | 5 | Onboarding | `onboarding` | Demo-First onboarding picked from 3 prototypes, motion reviewed |
 | 6 | Audit | `audit` (uses `ux-audit`) | engagement audit with no dark pattern left, `/break-ui` and `/review-animations` handled |
 | 7 | Optional account | `auth` | sign-in by code (email or SMS) end to end in production, guest-to-account merge, account deletion |
